@@ -59,7 +59,7 @@ When you move in together, the books move in too: two collections, one bookcase,
   <tr>
     <td width="50%" valign="top">
       <h3>Love notes, hidden at the right page</h3>
-      Pin a note to page 212 and your partner sees it only when they reach page 212. Leave a "this bit!", an "I cried here" or an "I thought of you" in a book you've finished, and they find it exactly when they get there.
+      Pin a note to page 212 and your partner sees it only when they reach page 212. Leave a "this bit!", a "I cried here" or a "I thought of you" in a book you've finished, and they find it exactly when they get there.
       <ul>
         <li>Bookmarks and current page for each of you</li>
         <li>Mark a book did-not-finish without guilt</li>
@@ -108,12 +108,12 @@ When you move in together, the books move in too: two collections, one bookcase,
 
 ## Your library lives with you, not with us
 
-Our Shelves isn't a service you sign up to. You run your own copy, free on Cloudflare or on any computer at home. Your books, notes and passwords stay on your own account or machine. Nobody else can see them, including whoever made the app.
+Our Shelves isn't a service you sign up to. You run your own copy, free on Cloudflare or on any computer at home. Your books, notes and passwords stay on your own account or machine. Nobody else can see them, including us.
 
 - **Your own sign-in each.** Each of you has your own password. An invite link or QR code brings your partner in, and each phone stays signed in.
 - **Keys stay on the server.** If you add an AI or Hardcover key, it's stored on your server and never sent to the phones.
 - **Only titles leave home.** Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only titles and ISBNs are sent.
-- **AI is optional.** Everything except shelf-photo import works without it. If you add a key, you pay the provider directly, typically a few pence a month.
+- **AI is optional (but recommended for the full experience).** Everything except shelf-photo import works without it. If you add a key, you pay the provider directly, typically a few pence a month.
 
 ## Up and running before the kettle boils
 
