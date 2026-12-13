@@ -1,6 +1,7 @@
 import { getAi, saveAi, saveKey, publicAi, activeAi, aiAsk } from './ai.js';
 import { authMode, authRoutes, sessionReader } from './auth.js';
 import { kindleKitZip } from './kindlekit.js';
+import { VERSION } from './version.js';
 
 // Our shelves — the app's server. It runs on Cloudflare Workers, or on any machine
 // with Node.js (see server/node.mjs), with the same code.
@@ -80,6 +81,7 @@ async function api(request, env, url, who, ctx) {
       identify: !!activeAi(await getAi(env)),
       kindleUrl: env.KINDLE_URL || `${url.origin}/kindle/${await kindleToken(env)}.png`,
       mode: authMode(env),
+      version: VERSION,
     });
   }
 

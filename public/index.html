@@ -322,6 +322,7 @@ code{background:var(--plum2);padding:2px 6px;border-radius:6px;overflow-wrap:any
   <div id="setImport"></div>
   <h3>Shelf Kindle</h3>
   <div class="card"><div class="swrow"><span><b>Use a Kindle as a shelf display</b><br><span class="muted" style="font-size:14px">Shows what you’re each reading on an old Kindle. How it looks is on the <a href="#kindle">Kindle tab</a>.</span></span><button class="sw" role="switch" id="kOn" data-act="kindleon" aria-label="Use a Kindle as a shelf display"></button></div></div>
+  <p class="muted" id="appVer" style="font-size:14px;margin-top:28px;text-align:center"></p>
 </section>
 
 <section id="kindle">
@@ -484,7 +485,8 @@ function status(k){
   const n=S.books.size;el.textContent=(pending.length?'Saving… · ':'')+(n?n.toLocaleString()+' book'+(n==1?'':'s')+' on the shelves':'Add your first book on the Shelves tab');
 }
 
-async function refreshCfg(){try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){CFG=await r.json();$('#photoBtn').hidden=!CFG.identify}}catch(e){}autoMe();renderAll()}
+async function refreshCfg(){try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){CFG=await r.json();$('#photoBtn').hidden=!CFG.identify;showVer()}}catch(e){}autoMe();renderAll()}
+function showVer(){if(CFG&&CFG.version)$('#appVer').innerHTML=`Our shelves ${esc(CFG.version)} · <a href="https://github.com/nathanjrt-dev/our-shelves/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new</a>`}
 /* ---- sign-in, first-run setup, invites and devices (built-in sign-in mode) ---- */
 let AUTH={mode:'access'};
 async function authStatus(){try{const r=await fetch('/api/auth/status',{cache:'no-store'});if(r.ok)AUTH=await r.json()}catch(e){}return AUTH}
@@ -1574,7 +1576,7 @@ route();renderAll();
 let started=false;
 async function startApp(){
   if(started){refreshCfg();load();return}started=true;
-  try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok)CFG=await r.json()}catch(e){}
+  try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){CFG=await r.json();showVer()}}catch(e){}
   if(CFG.identify)$('#photoBtn').hidden=false;
   await load();flush();
   setInterval(()=>{if(document.visibilityState=='visible')load()},20000);

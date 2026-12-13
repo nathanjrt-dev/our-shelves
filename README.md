@@ -18,7 +18,8 @@
   <a href="#setup-guide">Setup guide</a> ·
   <a href="#pick-how-to-run-it">Ways to run it</a> ·
   <a href="#the-shelf-kindle">The shelf Kindle</a> ·
-  <a href="#troubleshooting">Troubleshooting</a>
+  <a href="#troubleshooting">Troubleshooting</a> ·
+  <a href="CHANGELOG.md">What's new</a>
 </p>
 
 <p align="center"><img src="docs/images/strip.svg" alt="Scan a barcode or a whole shelf · Made for couples · Secrets stay secret · Free on Cloudflare" width="100%"></p>
@@ -309,6 +310,8 @@ To use it again, switch it on in Settings, then choose **KUAL → Our shelves �
 
 ### Updating
 
+To be told when a new version comes out, click **Watch → Custom → Releases** at the top of this page. Each release lists what's new and anything you need to do; the full list is in [CHANGELOG.md](CHANGELOG.md). The version you're running is shown at the bottom of **Settings** in the app.
+
 - **Cloudflare button:** the button made your own copy of this repository on your GitHub account, and Cloudflare redeploys whenever that copy changes. To update, download the latest code (**Code → Download ZIP** on this page) and upload the files to your copy on GitHub with **Add file → Upload files**. Don't replace `wrangler.jsonc` in your copy: Cloudflare saved your database's details in it.
 - **Render:** in the Render dashboard, open your service and choose **Manual Deploy → Deploy latest commit**.
 - **Docker:** `git pull && docker compose up -d --build`
@@ -358,6 +361,7 @@ Switch off **Settings → Shelf Kindle** in the app first, then see [Getting the
 - `server/node.mjs` runs the same server on Node.js with SQLite, for Docker and other hosts.
 - `kindle/extensions/ourshelves` is the Kindle add-on. After changing it, run `npm run build:kindle` to rebuild the downloadable kit.
 - `docs/images` holds the illustrations in this README, and `docs/screenshots` the screenshots.
+- Releasing a new version: change the number in `src/version.js` and `package.json`, add an entry to `CHANGELOG.md`, push, then tag it (`git tag v1.2.0 && git push origin v1.2.0`) and publish a GitHub Release with the changelog entry as its notes.
 - Local development: put `SETUP_CODE=anything` in `.dev.vars`, then run `npx wrangler dev`, or `npm start` for the Node version.
 
 Licence: [MIT](LICENSE).
