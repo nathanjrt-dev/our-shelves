@@ -298,7 +298,7 @@ Details come from Open Library and Google Books, with an AI web search as a fall
 
 ## Our year in books
 
-Each December (and through January), Now reading invites you to open **Our year in books**: a full-screen story you tap through, in the style of a music app's year in review. It shows how many books and pages each of you read, your top-rated books, who won the pages race, the moods and genres of your year, your biggest and quickest reads, your busiest month, the books you both read and where you disagreed, your reader types, notes left for each other, and your goals. The last card saves as a picture to share. You can open any year from the Journal tab. It's worked out on your phone from your journal, so it uses no AI.
+Each December (and through January), Now reading invites you to open **Our year in books**: a full-screen story you tap through together, where every book you finished becomes a spine on a shelf. It shows how many books and pages each of you read, your top-rated books, who won the pages race, the moods and genres of your year, your biggest and quickest reads, your busiest month, the books you both read and where you disagreed, your reader types, notes left for each other, and your goals. The last card saves as a picture to share. You can open any year from the Journal tab. It's worked out on your phone from your journal, so it uses no AI.
 
 ## Where to buy
 
