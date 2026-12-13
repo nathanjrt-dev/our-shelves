@@ -1,6 +1,6 @@
 {
   "name": "our-shelves",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "description": "Our shelves: a private home library for two, with a Kindle shelf display",
   "scripts": {
     "setup": "node setup.mjs",

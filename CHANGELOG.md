@@ -4,6 +4,16 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.6.0 (13 December 2026)
+
+**New**
+- **Our year in books.** A full-screen story of your reading year to tap through together: books and pages each, top-rated books, the pages race, the moods and genres of your year, biggest and quickest reads, busiest month, books you both read (and where you disagreed), reader types, notes, shelves added and goals. The last card saves as a picture to share. Open it from the Journal tab, or from the invitation on Now reading in December and January.
+- **When did you finish it?** Ticking **Read by** on a book now asks when you finished it: an exact date, just the year, or "I don't remember". The journal does the same. Books you'd read before you started using the app now count in the journal and your year in books.
+- **Add dates in one go.** If read books have no finish date, the Journal tab says how many and lets you add them all at once, with a button to set them all to one year.
+- **Where to buy.** Wishlist books, gift ideas, suggestions and shop scans link to the main bookseller where you live (Waterstones in the UK, Barnes & Noble in the US, and others), plus Bookshop.org and your local library. Change the country in Settings → Where to buy.
+
+**To do when you update:** nothing. If you've already ticked books as read, open the Journal tab and tap **Add dates**.
+
 ## 1.5.0 (13 December 2026)
 
 **New**

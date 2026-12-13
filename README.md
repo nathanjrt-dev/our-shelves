@@ -52,7 +52,7 @@ You don't read the same book at the same time. You don't always like the same th
   </tr>
   <tr>
     <td width="50%" valign="top"><img src="docs/images/icon-samebook.svg" width="48" alt=""><br><b>Reading the same book</b><br>Leave notes for each other at the page, with no spoilers until they get there.</td>
-    <td width="50%" valign="top"><img src="docs/images/icon-year.svg" width="48" alt=""><br><b>Over the year</b><br>A shared reading goal, couple stats, and a journal of everything you've both read.</td>
+    <td width="50%" valign="top"><img src="docs/images/icon-year.svg" width="48" alt=""><br><b>Over the year</b><br>A shared reading goal, couple stats, a journal of everything you've both read, and <b>Our year in books</b>: a tap-through story of your reading year together, made for December.</td>
   </tr>
 </table>
 
@@ -256,6 +256,10 @@ Scan the ISBN barcode on the back of a book, or use batch scanning to add a run 
 
 Export your Goodreads library as a CSV file and import it in Settings. Do it once for each of you, so your read history stays yours.
 
+### Books you've already read
+
+When you tick **Read by** for a book, the app asks when you finished it. Pick the exact date if you know it, just the year if you don't, or **I don't remember**. That way your journal and your year in books include everything you read before you started using the app. If some read books still have no date, the Journal tab shows how many, and **Add dates** lets you go through them in one go, with a button to set them all to the same year.
+
 ### Rooms, shelves and whose copy
 
 When you photograph a shelf, choose the room and check each shelf's number, counting from the top: a photo may only show part of a bookcase. You can also set a book's room and shelf, whose copy it is and where it came from when you edit it. Searching for a book tells you where it is, and **Filter** on the Shelves tab narrows the list by room, shelf, genre, mood, length or owner.
@@ -271,6 +275,14 @@ Got the paperback but it found the hardback? Enter the ISBN from your copy and t
 ### Where book details come from
 
 Details come from Open Library and Google Books, with an AI web search as a fallback when they draw a blank. Covers come from Open Library, Google Books, Blackwell's, Apple Books, Hardcover (if you've added a key) and Wikipedia, in that order. If none of them has one, you can photograph your own copy. Every 15 minutes a background job fills in missing page counts, genres, covers, moods and ratings, a few books at a time. It doesn't retry the same book endlessly, so it won't keep spending AI credit on a book it can't find.
+
+## Our year in books
+
+Each December (and through January), Now reading invites you to open **Our year in books**: a full-screen story you tap through, in the style of a music app's year in review. It shows how many books and pages each of you read, your top-rated books, who won the pages race, the moods and genres of your year, your biggest and quickest reads, your busiest month, the books you both read and where you disagreed, your reader types, notes left for each other, and your goals. The last card saves as a picture to share. You can open any year from the Journal tab. It's worked out on your phone from your journal, so it uses no AI.
+
+## Where to buy
+
+Wishlist books, gift ideas, book suggestions and shop scans of books you don't own link to the main bookseller where you live: Waterstones in the UK and Ireland, Barnes & Noble in the US, Indigo in Canada, Booktopia in Australia and New Zealand, Thalia in Germany and Austria, Fnac in France, Casa del Libro in Spain and bol.com in the Netherlands and Belgium, with Bookshop.org (which supports local bookshops) in the UK and US, and AbeBooks everywhere else. There's also a link to find it at a nearby library through WorldCat. Your country is worked out from your connection (on Cloudflare) or your phone's time zone, and you can change it in **Settings → Where to buy**. These are plain search links: the app gets no commission and sends the shop nothing but the book's title and author.
 
 ## Optional extras
 

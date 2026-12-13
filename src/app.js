@@ -82,6 +82,7 @@ async function api(request, env, url, who, ctx) {
       kindleUrl: env.KINDLE_URL || `${url.origin}/kindle/${await kindleToken(env)}.png`,
       mode: authMode(env),
       version: VERSION,
+      country: String(request.cf?.country || request.headers.get('cf-ipcountry') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2),
     });
   }
 
