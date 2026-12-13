@@ -1,74 +1,200 @@
-# Our shelves
+<p align="center">
+  <img src="docs/images/hero.svg" alt="Our Shelves: where your books move in together. A bookcase with a Kindle on the top shelf showing what a couple are each reading, and a note pinned at page 212." width="100%">
+</p>
 
-A private home library for two. Catalogue the books you both own by scanning barcodes or photographing a shelf, keep a reading journal and bookmarks, get "what to read next" picks that suit you both, keep wishlists and secret gift ideas, and turn an old Kindle into an e‑ink "Now reading" display on your bookshelf.
+<p align="center">
+  <a href="https://deploy.workers.cloudflare.com/?url=https://github.com/nathanjrt-dev/our-shelves"><img src="https://deploy.workers.cloudflare.com/button" alt="Deploy to Cloudflare" height="32"></a>
+  &nbsp;
+  <a href="https://render.com/deploy?repo=https://github.com/nathanjrt-dev/our-shelves"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" height="32"></a>
+</p>
 
-You run your own copy. Your books, notes and passwords live only on your own account or machine. Nobody else can see them, including whoever made the app.
+<p align="center">
+  <b>The home library app made for couples who read.</b><br>
+  Catalogue the bookcase you share in one photo, hide little notes at the page your partner will love,<br>
+  plan their next book as a surprise, and see what you're both reading right there on the shelf.
+</p>
 
-\---
+<p align="center">
+  <a href="#setup-guide">Setup guide</a> ·
+  <a href="#pick-how-to-run-it">Ways to run it</a> ·
+  <a href="#the-shelf-kindle">The shelf Kindle</a> ·
+  <a href="#troubleshooting">Troubleshooting</a>
+</p>
+
+<p align="center"><img src="docs/images/strip.svg" alt="Scan a barcode or a whole shelf · Made for couples · Secrets stay secret · Free on Cloudflare" width="100%"></p>
+
+## Made for the way couples actually read
+
+You don't read the same book at the same time. You don't always like the same things. But you share a bookcase, a home and a lot of conversations about books. That's what Our Shelves is for.
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/icon-bookshop.svg" width="48" alt=""><br><b>At the bookshop</b><br>Scan a book off the shop shelf. If it's on your partner's wishlist, you'll know straight away, so you can buy it for them. It also tells you if one of you already owns it.</td>
+    <td width="50%" valign="top"><img src="docs/images/icon-birthday.svg" width="48" alt=""><br><b>Before every birthday</b><br>Keep a secret list of books you'd like to give your partner. Only you can see it: the app never sends it to their phone, so the surprise is safe. They have one for you too.</td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/images/icon-samebook.svg" width="48" alt=""><br><b>Reading the same book</b><br>Leave notes for each other at the page, with no spoilers until they get there.</td>
+    <td width="50%" valign="top"><img src="docs/images/icon-year.svg" width="48" alt=""><br><b>Over the year</b><br>A shared reading goal, couple stats, and a journal of everything you've both read.</td>
+  </tr>
+</table>
+
+## Reading apps are built for one. Your bookcase isn't.
+
+When you move in together, the books move in too: two collections, one bookcase, and a running question of who owns what and what to read next. Our Shelves turns that shared bookcase into something you both use every day.
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/feature-shelf-photo.svg" alt="A phone photographing a shelf and finding 23 books" width="100%"></td>
+    <td width="50%" valign="top">
+      <h3>Merge your collections in an evening</h3>
+      Point your phone at a whole bookcase. Our Shelves reads the spines, groups books by the shelf they're on and adds them with covers, page counts and genres.
+      <ul>
+        <li>Scan ISBN barcodes one at a time or in a batch</li>
+        <li>Import your Goodreads history, one reader each</li>
+        <li>Pick the exact edition you own by its ISBN</li>
+        <li>Missing details fill themselves in quietly in the background</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>Love notes, hidden at the right page</h3>
+      Pin a note to page 212 and your partner sees it only when they reach page 212. Leave a "this bit!", an "I cried here" or an "I thought of you" in a book you've finished, and they find it exactly when they get there.
+      <ul>
+        <li>Bookmarks and current page for each of you</li>
+        <li>Mark a book did-not-finish without guilt</li>
+        <li>A shared reading journal</li>
+      </ul>
+    </td>
+    <td width="50%"><img src="docs/images/feature-notes.svg" alt="A reading progress bar with a note waiting at page 212" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/feature-gifts.svg" alt="Two phones: your gift ideas on yours, none of them on your partner's" width="100%"></td>
+    <td width="50%" valign="top">
+      <h3>Never buy them a book they already own</h3>
+      Spot a book they'd love? Add it to your secret gift ideas. The server never sends your list to their phone, so there's nothing to stumble on. Each of you signs in as yourself; there's no "switch user" button to peek with.
+      <ul>
+        <li>A shared wishlist, plus private gift ideas each</li>
+        <li>The Shopping tab: in a bookshop, look up a book and see "own it", "on the wishlist" or "already a gift idea", with its rating</li>
+      </ul>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>A little sign on the shelf, just for you two</h3>
+      That old Kindle in the drawer can sit on your bookcase showing what you're each reading, your pages, your yearly goal and whether a note is waiting. It updates by itself, and the e-ink screen keeps the picture without using power.
+      <ul>
+        <li>Upright or sideways layout</li>
+        <li>Switch it off in the app and the Kindle goes back to normal</li>
+        <li>Needs a Kindle that can be jailbroken; the guide shows how to check</li>
+      </ul>
+    </td>
+    <td width="50%"><img src="docs/images/feature-kindle.svg" alt="An old Kindle on a shelf beside books, showing what you're both reading" width="100%"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/feature-read-next.svg" alt="The taste quiz asking which opening line you would keep reading" width="100%"></td>
+    <td width="50%" valign="top">
+      <h3>Pick books for each other</h3>
+      Recommend a book from the shelf to your partner and it shows up as their pick. When neither of you knows what's next, take the taste quiz, filter by mood or genre, and start with the unread books you already own.
+      <ul>
+        <li>Couple stats and a shared reading goal for the year</li>
+        <li>Star ratings from Hardcover</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<sub>Book titles and readings in the pictures are made-up examples.</sub>
+
+## Your library lives with you, not with us
+
+Our Shelves isn't a service you sign up to. You run your own copy, free on Cloudflare or on any computer at home. Your books, notes and passwords stay on your own account or machine. Nobody else can see them, including whoever made the app.
+
+- **Your own sign-in each.** Each of you has your own password. An invite link or QR code brings your partner in, and each phone stays signed in.
+- **Keys stay on the server.** If you add an AI or Hardcover key, it's stored on your server and never sent to the phones.
+- **Only titles leave home.** Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only titles and ISBNs are sent.
+- **AI is optional.** Everything except shelf-photo import works without it. If you add a key, you pay the provider directly, typically a few pence a month.
+
+## Up and running before the kettle boils
+
+<p align="center"><img src="docs/images/steps.svg" alt="1 Deploy: click Deploy to Cloudflare and choose a setup code. 2 Set up on your phone: open your new address, enter the setup code, your names and a password. 3 Invite your partner: send the invite link or show the QR code." width="100%"></p>
+
+---
+
+# Setup guide
+
+**Getting started:** [Pick how to run it](#pick-how-to-run-it) · [Cloudflare](#cloudflare-free-recommended) · [Render](#render) · [Docker](#docker-home-servers-and-nas-boxes) · [Command line](#cloudflare-from-the-command-line) · [First time on your phone](#first-time-on-your-phone)<br>
+**Using it:** [Adding your books](#adding-your-books) · [Optional extras](#optional-extras) · [The shelf Kindle](#the-shelf-kindle)<br>
+**Looking after it:** [Privacy and security](#privacy-and-security) · [Updating and backups](#updating-and-backups) · [Troubleshooting](#troubleshooting) · [For developers](#for-developers)
 
 ## Pick how to run it
 
-||Cost|Effort|Good for|
-|-|-|-|-|
-|[**Cloudflare**](#1-cloudflare-free-recommended) (recommended)|Free|5 minutes, all in the browser|Most people|
-|[**Render**](#2-render)|About $7 a month|5 minutes, all in the browser|If you'd rather not use Cloudflare|
-|[**Docker**](#3-docker-home-server-nas-or-vps)|Free on your own hardware|10–20 minutes|Home servers, NAS boxes (Synology, Unraid, TrueNAS), a VPS|
-|[**Command line**](#4-cloudflare-from-the-command-line)|Free|5 minutes|Developers who prefer a terminal|
+Our Shelves runs on a server you control. Pick whichever suits you; they all give you the same app.
 
-Whichever you pick, you choose a **setup code** while deploying. It's a password for setting the library up: you type it once on your phone, then you choose your own password and send your partner an invite link. Keep it somewhere safe, because it's also how you get back in if you both forget your passwords.
+| | Cost | Time | Good for |
+|---|---|---|---|
+| **[Cloudflare](#cloudflare-free-recommended)** (recommended) | Free | 5 minutes, in the browser | Most people |
+| **[Render](#render)** | About $7 a month | 5 minutes, in the browser | If you'd rather not use Cloudflare |
+| **[Docker](#docker-home-servers-and-nas-boxes)** | Free on your own hardware | 10–20 minutes | Home servers, NAS boxes (Synology, Unraid, TrueNAS) or a VPS |
+| **[Command line](#cloudflare-from-the-command-line)** | Free | 5 minutes | Developers who prefer a terminal |
 
-### 1\. Cloudflare (free, recommended)
+> [!TIP]
+> **About the setup code.** Whichever you pick, you choose a setup code while deploying. You type it once on your phone to set the library up. Keep it somewhere safe: it's also how you get back in if you both forget your passwords.
 
-[!\[Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/YOUR_GITHUB/our-shelves)
+## Cloudflare (free, recommended)
 
-1. Click the button and sign in to Cloudflare (or make a free account).
-2. When it asks for **SETUP\_CODE**, type something only you know, like three words and a number.
-3. Click **Deploy**. After a minute or two you get an address ending in `workers.dev`.
-4. Open that address on your phone and follow the steps.
+You need a free Cloudflare account and a free GitHub account. The button makes your own copy of the code on GitHub, and Cloudflare runs the app from that copy.
 
-Cloudflare's free plan comfortably covers two people: the database, the background lookups and the Kindle picture all fit well within it.
+1. Click **Deploy to Cloudflare** (at the top of this page) and sign in to Cloudflare, or make a free account.
+2. Connect your GitHub account when asked.
+3. When it asks for **SETUP_CODE**, type something only you know, like three words and a number.
+4. Click **Deploy**. After a minute or two you get an address ending in `workers.dev`. The database is created for you.
+5. Open that address on your phone and follow [First time on your phone](#first-time-on-your-phone).
 
-### 2\. Render
+Cloudflare's free plan comfortably covers a couple: the database, the background lookups and the Kindle picture all fit well within it.
 
-[!\[Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/YOUR_GITHUB/our-shelves)
+## Render
 
-1. Click the button and sign in to Render.
-2. Fill in **SETUP\_CODE** when asked, then click **Apply**.
+1. Click **Deploy to Render** (at the top of this page) and sign in to Render.
+2. Fill in **SETUP_CODE** when asked, then click **Apply**.
 3. Open the `onrender.com` address it gives you on your phone.
 
-It uses Render's Starter plan with a small disk to keep your library. The free plan can't keep files, so your library would vanish whenever it restarted.
+It uses Render's Starter plan with a small 1 GB disk to keep your library. Render's free plan can't keep files, so your library would vanish whenever it restarted.
 
-**Railway, Fly.io and similar services** work too: deploy this repository with its `Dockerfile`, attach a volume at `/data`, and set `SETUP\_CODE`.
+**Railway, Fly.io and similar:** deploy this repository with its `Dockerfile`, attach a volume at `/data`, and set `SETUP_CODE`.
 
-### 3\. Docker (home server, NAS or VPS)
+## Docker, home servers and NAS boxes
 
-You need Docker. Then:
+You need Docker installed. First, download the code:
 
 ```sh
 git clone https://github.com/nathanjrt-dev/our-shelves.git
 cd our-shelves
-# edit docker-compose.yml and change SETUP\_CODE
+```
+
+Open `docker-compose.yml` in a text editor and change `SETUP_CODE` to something only you know. Then start it:
+
+```sh
 docker compose up -d
 ```
 
 Open `http://<your-server>:8080` and follow the steps. Your library is kept in the `data` folder next to `docker-compose.yml`; back that folder up.
 
-No Docker? With Node.js 22 or newer: `SETUP\_CODE=your-code npm start`.
+No Docker? With Node.js 22 or newer you can run it directly:
 
-#### Reaching it from anywhere
+```sh
+SETUP_CODE=your-code npm start
+```
 
-On your home network it works straight away. Two things need a secure (`https://`) address:
+### Reaching it from anywhere
 
-* using the app when you're out of the house;
-* the barcode scanner, because phones only allow camera access on `https://` pages.
+On your home network it works straight away. Two things need a secure `https://` address: using the app when you're out, and the barcode scanner, because phones only allow the camera on secure pages. Any of these works:
 
-Any of these will give you a secure address:
+- **Tailscale** (easiest, free): install it on the server and both phones, then run `tailscale serve --bg 8080` on the server. You get an `https://…ts.net` address that only your own devices can reach.
+- **Cloudflare Tunnel** (free, needs a domain on Cloudflare): in the Cloudflare dashboard, create a tunnel and point it at `http://localhost:8080`. (`cloudflared tunnel --url http://localhost:8080` gives a temporary address for testing, but it changes each time, which breaks invite links and the Kindle.)
+- **A reverse proxy** you already run (Caddy, Nginx Proxy Manager, Traefik, Synology's built-in one): point it at port 8080.
 
-* **Tailscale** (easiest, free): install Tailscale on the server and both phones, then run `tailscale serve --bg 8080` on the server. You get an `https://…ts.net` address that only your own devices can reach.
-* **Cloudflare Tunnel** (free, needs a domain on Cloudflare): `cloudflared tunnel --url http://localhost:8080`, or set up a named tunnel in the Cloudflare dashboard.
-* **A reverse proxy** you already run (Caddy, Nginx Proxy Manager, Traefik, Synology's built-in one): point it at port 8080.
-
-### 4\. Cloudflare from the command line
+## Cloudflare from the command line
 
 ```sh
 git clone https://github.com/nathanjrt-dev/our-shelves.git
@@ -77,58 +203,144 @@ npm install
 npm run setup
 ```
 
-It signs you in to Cloudflare, creates the database, puts the app online, and prints your address and a setup code. Running `npm run setup` again later updates the app to the latest version.
-
-\---
+It signs you in to Cloudflare, creates the database, puts the app online, and prints your address and a readable setup code. Running `npm run setup` again later updates you to the latest version.
 
 ## First time on your phone
 
 1. Open your library's address. Enter the setup code, your names and a password.
-2. Send your partner the invite link (or let them scan the QR code). They choose their own password.
+2. Send your partner the invite link, or let them scan the QR code. They choose their own password.
 3. In your phone's browser, use **Add to Home Screen** so it opens like an app.
 
-Each phone stays signed in. To add a tablet, open **Settings → Sign-in and devices → Add another device**. If someone forgets their password, the other person can send them a reset link from the same place.
+Each phone stays signed in. Everything about sign-in lives in **Settings → Sign-in and devices**:
 
-## Optional extras (in Settings)
+- **Add another device**, such as a tablet.
+- **Send a password reset link** if your partner forgets theirs.
+- **Change your password** or **Sign out other devices**.
 
-* **AI integration**: reads titles from a photo of a whole shelf, and finds details for books that aren't in the free book databases. Add a key from Anthropic (Claude), OpenAI or Google (Gemini). You pay the provider directly: typically a few pence a month.
-* **Book ratings**: add a free [Hardcover](https://hardcover.app) API key to show average star ratings.
-* **Goodreads import**: export your Goodreads library as a CSV file and import it, each of you separately.
-* **Shelf Kindle**: see below.
+> [!TIP]
+> If you both forget your passwords, tap **Forgotten your password?** on the sign-in screen and use the setup code.
 
-Keys are stored on your server only and never sent to the phones.
+## Adding your books
+
+### Photograph a shelf
+
+Take a photo of a whole bookcase. The app splits it into tiles, reads the spines and groups the books by the shelf they're on. This needs an AI key (see [Optional extras](#optional-extras)).
+
+### Scan barcodes
+
+Scan the ISBN barcode on the back of a book, or use batch scanning to add a run of books in one go. The camera needs an `https://` address, which Cloudflare and Render give you automatically.
+
+### Import from Goodreads
+
+Export your Goodreads library as a CSV file and import it in Settings. Do it once for each of you, so your read history stays yours.
+
+### Pick the exact edition
+
+Got the paperback but it found the hardback? Enter the ISBN from your copy and the book switches to that edition.
+
+### Where book details come from
+
+Covers and details come from Open Library, Google Books and Blackwell's, with an AI web search as a fallback when they draw a blank. Every 15 minutes a background job fills in missing page counts, genres, covers, moods and ratings, a few books at a time. It doesn't retry the same book endlessly, so it won't keep spending AI credit on a book it can't find.
+
+## Optional extras
+
+All of these live in **Settings**. Keys are stored on your server only and never sent to the phones.
+
+- **AI integration:** reads titles from shelf photos and finds details for books that aren't in the free databases. Add a key from Anthropic (Claude), OpenAI or Google (Gemini); one is active at a time. The **Use AI for automatic lookups** switch decides whether the background job may use it. You pay the provider directly, typically a few pence a month.
+- **Book ratings:** add a free [Hardcover](https://hardcover.app) API key to show average star ratings.
+- **Re-check and fill-in tools:** re-check books and fill in missing details on demand.
 
 ## The shelf Kindle
 
 An old Kindle can sit on the shelf showing what you're each reading, your page, your goals and any new notes. It updates by itself.
 
+### Set it up
+
 1. Check your Kindle can be jailbroken and follow the guide at [kindlemodding.org](https://kindlemodding.org). Then install the hotfix, KUAL and MRPI from the same site.
 2. In the app, switch on **Settings → Shelf Kindle**, then download the **Kindle kit** from the Kindle tab.
-3. Unzip it, plug the Kindle into your computer, and copy the kit's `extensions` folder onto the Kindle, merging it with the one already there.
-4. On the Kindle, open **KUAL → Our shelves → Start the shelf display**, and turn on start-up.
+3. Unzip it, plug the Kindle into your computer, and copy the kit's `extensions` folder onto the Kindle, merging it with the one already there. Eject the Kindle.
+4. On the Kindle, open **KUAL → Our shelves → Turn on start-up**, so the display comes back after a restart.
+5. Then open **KUAL → Our shelves → Start the shelf display**. Do these in this order: KUAL closes once the display starts.
+6. Leave it on a USB charger on the shelf.
 
-The kit contains your library's private picture address, so keep it to yourselves.
+In the Kindle tab you can preview the picture and choose an upright or sideways layout. Your phone draws the picture and uploads it, and the Kindle checks for a new one every few minutes.
 
-**Getting the normal Kindle back:** switch off **Settings → Shelf Kindle** in the app and the Kindle returns to normal within a few minutes. Or restart it twice in a row: hold the power button for about 20 seconds until it restarts, wait for it to finish starting up, then do it again. Either way, it starts the shelf display again on a later restart only if it's switched on in the app.
+> [!NOTE]
+> The kit contains your library's private picture address, so keep it to yourselves.
+
+### Getting the normal Kindle back
+
+- **From the app:** switch off **Settings → Shelf Kindle**. A Kindle on Wi‑Fi goes back to its normal home screen within about 5 minutes, and won't show the shelf again, even after a restart, until you switch it back on.
+- **Restart twice:** hold the power button for about 20 seconds until it restarts, wait until it has finished starting up, then do it again. It stays a normal Kindle until it next restarts.
+- **Use the 90 seconds after a restart:** the display waits about a minute and a half before starting. In that time, open **KUAL → Our shelves → Stop the shelf display** or **Turn off start-up**.
+- **Use a computer:** plug the Kindle in and restart it while it's connected, so it shows up as a drive. Create an empty file called `ourshelves_off` at the top level of the drive, next to the `extensions` folder. Eject and restart: it starts as a normal Kindle. Delete the file when you want the shelf display back.
+
+To use it again, switch it on in Settings, then choose **KUAL → Our shelves → Start the shelf display**.
+
+**Updating the kit:** download it again from the Kindle tab, copy its `extensions` folder over the old one, then choose **KUAL → Our shelves → Turn on start-up** once more so the new start-up behaviour is installed.
 
 ## Privacy and security
 
-* Each of you signs in as yourself. Secret gift ideas and private notes are kept out of the other person's view by the server, not just hidden on the screen.
-* Passwords are stored salted and hashed. Sign-in cookies can be revoked with **Sign out other devices**.
-* Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only book titles and ISBNs are sent.
+- Each of you signs in as yourself, with your own password.
+- Secret gift ideas are kept out of the other person's view by the server: they never reach your partner's phone.
+- Notes pinned to a page stay locked until your partner reaches that page. Only the person who wrote a note can edit or delete it.
+- Passwords are stored salted and hashed. Sign-in cookies can be revoked with **Sign out other devices**.
+- Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only book titles and ISBNs are sent.
+- AI and Hardcover keys stay on your server and are never sent to phones.
 
-## Updating
+## Updating and backups
 
-* **Cloudflare button / Render**: the button made a copy of this repository on your GitHub account. Click **Sync fork** on it, and the new version deploys automatically.
-* **Docker**: `git pull \&\& docker compose up -d --build`
-* **Command line**: download the new version into the same folder and run `npm run setup`.
+### Updating
+
+- **Cloudflare button:** the button made your own copy of this repository on your GitHub account, and Cloudflare redeploys whenever that copy changes. To update, download the latest code (**Code → Download ZIP** on this page) and upload the files to your copy on GitHub with **Add file → Upload files**. Don't replace `wrangler.jsonc` in your copy: Cloudflare saved your database's details in it.
+- **Render:** in the Render dashboard, open your service and choose **Manual Deploy → Deploy latest commit**.
+- **Docker:** `git pull && docker compose up -d --build`
+- **Command line:** download the new version into the same folder and run `npm run setup`.
+
+### Backups
+
+- **Cloudflare:** from the project folder on your computer, run `npx wrangler d1 export our-shelves --remote --output backup.sql`. You can also find the database under **Storage & Databases → D1** in the Cloudflare dashboard.
+- **Docker and Node:** copy the `data` folder.
+- **Render:** the disk is backed up daily by Render; you can restore a snapshot from the service's **Disks** page.
+
+## Troubleshooting
+
+<details>
+<summary><b>The barcode scanner won't open the camera</b></summary>
+
+Phones only allow the camera on `https://` pages. On a home server, use one of the options under [Reaching it from anywhere](#reaching-it-from-anywhere).
+</details>
+
+<details>
+<summary><b>My library disappeared after a restart on Render</b></summary>
+
+You're probably on Render's free plan, which can't keep files. Use the Starter plan with the disk at `/data`.
+</details>
+
+<details>
+<summary><b>A book has no cover or page count</b></summary>
+
+Wait for the background job (it runs every 15 minutes), or use the re-check tools in Settings. Without an AI key, books missing from the free databases stay as you entered them.
+</details>
+
+<details>
+<summary><b>We both forgot our passwords</b></summary>
+
+On the sign-in screen, tap **Forgotten your password?** and use the setup code you chose when deploying.
+</details>
+
+<details>
+<summary><b>The Kindle keeps going back to the shelf display</b></summary>
+
+Switch off **Settings → Shelf Kindle** in the app first, then see [Getting the normal Kindle back](#getting-the-normal-kindle-back). If it still comes back, the Kindle probably has an older kit: use the computer method, copy on the latest kit, then choose **Turn on start-up** once.
+</details>
 
 ## For developers
 
-* `src/app.js`: the server (a Cloudflare Worker); `src/auth.js` handles sign-in; `public/index.html` is the whole app.
-* `server/node.mjs` runs the same server on Node.js with SQLite, for Docker and other hosts.
-* `kindle/extensions/ourshelves`: the Kindle add-on. After changing it, run `npm run build:kindle` to rebuild the downloadable kit.
-* Local development: put `SETUP\_CODE=anything` in `.dev.vars`, then run `npx wrangler dev` (or `npm start` for the Node version).
+- `src/app.js` is the server (a Cloudflare Worker); `src/auth.js` handles sign-in; `public/index.html` is the whole app.
+- `server/node.mjs` runs the same server on Node.js with SQLite, for Docker and other hosts.
+- `kindle/extensions/ourshelves` is the Kindle add-on. After changing it, run `npm run build:kindle` to rebuild the downloadable kit.
+- `docs/images` holds the pictures in this README.
+- Local development: put `SETUP_CODE=anything` in `.dev.vars`, then run `npx wrangler dev`, or `npm start` for the Node version.
 
-Licence: MIT.
-
+Licence: [MIT](LICENSE).

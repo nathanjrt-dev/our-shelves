@@ -4,7 +4,7 @@
 services:
   our-shelves:
     build: .
-    # or, once published:  image: ghcr.io/YOUR_GITHUB/our-shelves:latest
+    # or, once published:  image: ghcr.io/nathanjrt-dev/our-shelves:latest
     restart: unless-stopped
     ports:
       - "8080:8080"
