@@ -4,6 +4,14 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.6.1 (13 December 2026)
+
+**Fixed**
+- Our year in books: the "year in a word" card now reads naturally when your year mixes several moods and genres.
+- Our year in books: reading goals of more than about 20 books now fit on one shelf.
+
+**To do when you update:** nothing.
+
 ## 1.6.0 (13 December 2026)
 
 **New**

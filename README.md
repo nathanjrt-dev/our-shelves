@@ -128,6 +128,24 @@ When you move in together, the books move in too: two collections, one bookcase,
 
 <sub>Book titles and readings in the pictures are made-up examples.</sub>
 
+## Your year, told as a story
+
+Every December, Our Shelves turns your two reading lives into **Our year in books**: a full-screen story you tap through together on the sofa, like a music app's year in review. Every book you finished becomes a spine on a shelf.
+
+<p align="center"><img src="docs/screenshots/year-in-books-1.jpg" alt="Four story slides: 'Our 2026 in books' with a shelf of the year's spines; 'Sam read 19 books, 6,454 pages' with a favourite; the pages race shown as two piles of books; and 'Your year in a word: Cosy'" width="100%"></p>
+
+<table>
+  <tr>
+    <td width="33%" valign="top"><b>Two readers, one year</b><br>Books and pages for each of you, your favourites, and who won the pages race.</td>
+    <td width="33%" valign="top"><b>Where you met, and where you didn't</b><br>The books you both read, how often you agreed, and the one you'll still be arguing about.</td>
+    <td width="33%" valign="top"><b>The shape of your year</b><br>Its mood in a word, your longest and shortest books drawn to scale, your busiest month, reader types, notes and goals.</td>
+  </tr>
+</table>
+
+<p align="center"><img src="docs/screenshots/year-in-books-2.jpg" alt="Three more slides: 'Your busiest month: March' as a bookcase of months; 'You both read 10 of the same books' with the biggest disagreement; the summary card; and the picture it saves for sharing" width="100%"></p>
+
+The last card saves as a picture to share. Already have years of books behind you? Tick them as read with just the year you finished them, and your past years fill in too. It's all worked out on your phone from your journal: no AI, and nothing leaves your library.
+
 ## Your library lives with you, not with us
 
 Our Shelves isn't a service you sign up to. You run your own copy, free on Cloudflare or on any computer at home. Your books, notes and passwords stay on your own account or machine. Nobody else can see them, including us.
