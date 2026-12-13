@@ -1,0 +1,8 @@
+node_modules/
+.state/
+.wrangler/
+.dev.vars
+.dev.vars.kindle
+data/
+settings.json
+wrangler.kindle.jsonc

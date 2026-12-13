@@ -1,0 +1,17 @@
+# One-click deploy on Render (render.com). Needs a paid instance for the disk
+# that keeps your library (Starter, about $7 a month).
+services:
+  - type: web
+    name: our-shelves
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/auth/status
+    disk:
+      name: library
+      mountPath: /data
+      sizeGB: 1
+    envVars:
+      - key: SETUP_CODE
+        sync: false
+      - key: DATA_DIR
+        value: /data

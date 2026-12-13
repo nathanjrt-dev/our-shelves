@@ -1,0 +1,16 @@
+# Our shelves on your own machine.  1) set SETUP_CODE below  2) docker compose up -d
+# Then open http://<this-machine>:8080 on your phone. For use away from home, see the README
+# ("Reaching it from anywhere").
+services:
+  our-shelves:
+    build: .
+    # or, once published:  image: ghcr.io/YOUR_GITHUB/our-shelves:latest
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      SETUP_CODE: "change-me-to-something-only-you-know"
+      # Optional: TZ sets the clock used for reading streaks and goals.
+      TZ: "Europe/London"
+    volumes:
+      - ./data:/data

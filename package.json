@@ -1,0 +1,19 @@
+{
+  "name": "our-shelves",
+  "version": "1.0.0",
+  "description": "Our shelves: a private home library for two, with a Kindle shelf display",
+  "scripts": {
+    "setup": "node setup.mjs",
+    "start": "node --disable-warning=ExperimentalWarning server/node.mjs",
+    "deploy": "wrangler deploy",
+    "build:kindle": "node scripts/build-kindlekit.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.5"
+  }
+}
