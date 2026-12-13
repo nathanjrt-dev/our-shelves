@@ -23,6 +23,23 @@
 
 <p align="center"><img src="docs/images/strip.svg" alt="Scan a barcode or a whole shelf · Made for couples · Secrets stay secret · Free on Cloudflare" width="100%"></p>
 
+## See it in action
+
+<table>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/now-reading.jpg" alt="The Now reading tab: each of you, with your current book, page and progress" width="100%"><br><sub><b>Now reading</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shelves.jpg" alt="The Shelves tab: your shared catalogue with covers, ratings, page counts and who has read each book" width="100%"><br><sub><b>Your shelves</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/read-next.jpg" alt="The Read next tab: picks for you, for your partner or to read together, filtered by mood" width="100%"><br><sub><b>Read next</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/wishlist.jpg" alt="The Wishlist tab: a shared wishlist, and secret gift ideas only you can see" width="100%"><br><sub><b>Wishlist and secret gifts</b></sub></td>
+  </tr>
+  <tr>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/kindle.jpg" alt="The Kindle tab: a preview of exactly what the Kindle on the shelf shows" width="100%"><br><sub><b>The shelf Kindle</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/journal.jpg" alt="The Journal tab: your year together, with goals and couple stats" width="100%"><br><sub><b>Reading journal</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shopping.jpg" alt="The Shopping tab: scan a book in a shop to check whether it is already at home" width="100%"><br><sub><b>Book shopping</b></sub></td>
+    <td width="25%"></td>
+  </tr>
+</table>
+
 ## Made for the way couples actually read
 
 You don't read the same book at the same time. You don't always like the same things. But you share a bookcase, a home and a lot of conversations about books. That's what Our Shelves is for.
@@ -340,7 +357,7 @@ Switch off **Settings → Shelf Kindle** in the app first, then see [Getting the
 - `src/app.js` is the server (a Cloudflare Worker); `src/auth.js` handles sign-in; `public/index.html` is the whole app.
 - `server/node.mjs` runs the same server on Node.js with SQLite, for Docker and other hosts.
 - `kindle/extensions/ourshelves` is the Kindle add-on. After changing it, run `npm run build:kindle` to rebuild the downloadable kit.
-- `docs/images` holds the pictures in this README.
+- `docs/images` holds the illustrations in this README, and `docs/screenshots` the screenshots.
 - Local development: put `SETUP_CODE=anything` in `.dev.vars`, then run `npx wrangler dev`, or `npm start` for the Node version.
 
 Licence: [MIT](LICENSE).
