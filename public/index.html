@@ -1,0 +1,1551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our shelves</title>
+<meta name="theme-color" content="#3d1d3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Our shelves">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1019);--ink:light-dark(#22141f,#f4ecf1);--soft:light-dark(#6d5a67,#bba8b5);--plum:#3d1d3a;--plum2:light-dark(#f4eaf1,#2b1729);--line:light-dark(#e6d9e2,#3e2a3b);--sun:#f2b632;--card:light-dark(#ffffff,#241622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
+button.pri{background:var(--sun);border-color:var(--sun);color:#22141f}
+button.ghost{background:transparent;border-color:transparent;color:var(--soft)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+.muted{color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--plum);color:#fbf3f8}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:6px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,6vw,48px)}
+#me{display:flex;gap:6px;align-items:center;font-size:15px;font-weight:600}
+#me button{min-height:36px;border-radius:99px;background:transparent;color:#fbf3f8;border-color:#7a4f74;padding:0 14px}
+#me button.on{background:var(--sun);border-color:var(--sun);color:#22141f}
+#gear{color:#fbf3f8;text-decoration:none;font-size:22px;min-width:44px;min-height:44px;display:grid;place-items:center;border-radius:99px}
+#gear.on{background:#fbf3f8;color:var(--plum)}
+nav{background:var(--plum);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;color:#e9d6e4;text-decoration:none;padding:10px 14px;border-radius:99px;font-weight:600}
+nav a.on{background:#fbf3f8;color:var(--plum)}
+#status{font-size:13px;color:#d9bfd3;padding:0 16px 8px;max-width:1240px;margin:0 auto}
+</style>
+<style>
+#gate{position:fixed;inset:0;z-index:40;background:var(--plum);color:#fbf3f8;overflow:auto;padding:calc(24px + env(safe-area-inset-top)) 16px 40px}
+#gate .gbox{max-width:460px;margin:0 auto}
+#gate h1{font-size:clamp(34px,8vw,46px);margin:8px 0 6px}
+#gate h2{font-size:26px;margin:18px 0 6px}
+#gate p{color:#e9d6e4}
+#gate label{color:#fbf3f8}
+#gate input{background:#fbf3f8;color:#22141f;border-color:#fbf3f8}
+#gate .pri{width:100%;margin-top:18px;min-height:52px;font-size:17px}
+#gate .acts button{background:#fbf3f8;color:#4a2545;border-color:#fbf3f8}
+#gate .lnk{background:none;border:0;color:#fbf3f8;text-decoration:underline;font-weight:500;padding:0;min-height:44px}
+#gate .err{background:#fbf3f8;color:#b3261e;border-radius:10px;padding:10px 12px;font-weight:600;margin-top:12px}
+#gate .who{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+#gate .who button{min-height:64px;font-size:18px;background:transparent;color:#fbf3f8;border:2px solid #7a4f74}
+#gate .who button.on{background:#fbf3f8;color:var(--plum);border-color:#fbf3f8}
+#gate .steps{display:flex;gap:6px;margin-top:6px}#gate .steps i{flex:1;height:5px;border-radius:9px;background:#7a4f74}#gate .steps i.on{background:var(--sun)}
+.qr{background:#fff;border-radius:14px;padding:12px;width:220px;max-width:100%;margin:14px auto 6px}.qr svg{display:block;width:100%;height:auto}
+.linkbox{background:rgba(255,255,255,.1);border-radius:10px;padding:10px 12px;font-size:14px;overflow-wrap:anywhere;margin-top:8px}
+.extras{display:grid;gap:10px;margin-top:12px}.extras div{background:rgba(255,255,255,.08);border-radius:12px;padding:12px 14px}.extras b{display:block}
+</style>
+<div id="gate" hidden></div>
+<header>
+  <div class="wrap">
+    <h1 id="libname">Our shelves</h1>
+    <div id="me"><span id="meName"></span><a href="#settings" id="gear" title="Settings" aria-label="Settings">⚙</a></div>
+  </div>
+</header>
+<nav><div class="wrap">
+  <a href="#now" data-tab="now">Now reading</a>
+  <a href="#shelves" data-tab="shelves">Shelves</a>
+  <a href="#next" data-tab="next">Read next</a>
+  <a href="#wish" data-tab="wish">Wishlist</a>
+  <a href="#shop" data-tab="shop">Shopping</a>
+  <a href="#journal" data-tab="journal">Journal</a>
+  <a href="#kindle" data-tab="kindle">Kindle</a>
+</div><div id="status">Opening the library…</div></nav>
+
+<style>
+main section{display:none;padding:24px 0 calc(64px + env(safe-area-inset-bottom))}
+main section.on{display:block}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.nowcard{background:var(--plum2);border-radius:18px;padding:22px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;position:relative}
+.who{grid-column:1/-1;font-family:"Young Serif",serif;font-size:28px}
+.book{width:96px;height:140px;border-radius:4px 8px 8px 4px;padding:10px 8px;color:#fff;font-family:"Young Serif",serif;font-size:13px;line-height:1.15;overflow:hidden;box-shadow:inset 8px 0 0 rgba(0,0,0,.18),0 6px 16px rgba(0,0,0,.18);position:relative;display:flex;flex-direction:column;justify-content:space-between}
+.book small{font-family:Figtree,sans-serif;font-size:10px;opacity:.85}
+.book img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.ribbon{position:absolute;right:14px;top:0;width:14px;height:34px;background:var(--sun);clip-path:polygon(0 0,100% 0,100% 100%,50% 78%,0 100%)}
+.nowcard h3{font-size:24px}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin:12px 0 6px}
+.bar i{display:block;height:100%;background:var(--sun)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.empty{border:2px dashed var(--line);border-radius:18px;padding:28px;text-align:center}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:28px 0 0}
+.stats b{display:block;font-family:"Young Serif",serif;font-size:36px;font-weight:400}
+</style>
+<main class="wrap">
+<section id="now">
+  <div class="two" id="nowCards"></div>
+  <div class="stats" id="nowStats"></div>
+</section>
+
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tools input[type=search]{flex:1 1 260px;font-size:18px;min-height:52px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.chip{min-height:38px;border-radius:99px;font-weight:500;padding:0 14px}
+.chip.on{background:var(--plum);border-color:var(--plum);color:#fbf3f8}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;width:100%;text-align:left;font-weight:400;min-height:56px}
+.row:hover{background:var(--plum2)}
+.sp{width:30px;height:44px;border-radius:2px;object-fit:cover;display:block}
+.row b{display:block;font-weight:600}
+.row span.a{color:var(--soft);font-size:14px}
+.marks{display:flex;gap:4px}
+.rt{font-weight:700;color:#b07800;white-space:nowrap}.rt small{font-weight:500;color:var(--soft)}
+:root[data-theme=dark] .rt{color:var(--sun)}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .rt{color:var(--sun)}}
+.mk{width:28px;height:28px;border-radius:99px;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--soft)}
+.mk.on{background:var(--plum);border-color:var(--plum);color:#fbf3f8}
+.mk.cur{border-color:var(--sun);color:var(--ink)}
+.owned{padding:14px 16px;border-radius:12px;margin-bottom:14px;font-weight:600}
+.owned.yes{background:var(--plum);color:#fbf3f8}
+.owned.no{background:var(--plum2)}
+</style>
+<section id="shelves">
+  <div class="tools">
+    <input type="search" id="q" placeholder="Do we own it? Search title or author" aria-label="Search the shelves">
+    <button class="pri" data-act="scan">Scan a barcode</button>
+    <button data-act="add">Type one in</button>
+    <button data-act="photo" id="photoBtn" hidden>Photo of a shelf</button>
+    <button data-act="list">Add a list</button>
+  </div>
+  <div id="owned"></div>
+  <div class="chips" id="shelfChips"></div>
+  <div class="rows" id="rows"></div>
+  <p class="muted" id="rowsMore"></p>
+</section>
+
+<style>
+.pickwrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+.stage{background:var(--plum);border-radius:18px;padding:28px 20px 20px;color:#fbf3f8;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.shelfrow{display:flex;align-items:flex-end;gap:3px;height:190px;border-bottom:8px solid #7a4f74;padding:0 10px;width:100%;justify-content:center}
+.shelfrow div{width:22px;border-radius:2px 2px 0 0;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.shelfrow div.up{transform:translateY(-36px)}
+.pick{margin-top:18px;text-align:center}
+.pick h2{font-size:clamp(26px,4vw,34px)}
+.runners{margin-top:14px;font-size:14px;color:#d9bfd3}
+.picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:16px}
+.pk{background:var(--plum2);border-radius:16px;padding:16px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px}
+.pk .book{width:84px;height:122px;font-size:12px}
+.pk h3{font-size:20px}
+.why{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.why span{font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--bg)}
+.nxh{font-size:22px;margin:34px 0 10px}
+.strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.strip>div{flex:0 0 150px;scroll-snap-align:start}
+.strip .book{width:150px;height:220px;font-size:15px}
+.strip b{display:block;margin-top:6px;font-size:15px;line-height:1.25}
+.quizcard{background:var(--sun);color:#22141f;border-radius:16px;padding:16px 18px;margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.quizcard b{font-size:18px}
+.qchips{display:flex;flex-wrap:wrap;gap:6px}
+.qchips label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer}
+.qchips input{width:auto;min-height:0;margin:0}
+.qchips label:has(input:checked){background:var(--plum);border-color:var(--plum);color:#fbf3f8}
+.runners button{min-height:36px;margin:4px;background:transparent;color:#fbf3f8;border-color:#7a4f74;font-weight:500}
+</style>
+<section id="next">
+  <h2 style="font-size:clamp(28px,5vw,36px)" id="nxTitle">What should you read next?</h2>
+  <div class="chips" id="nxFor" style="margin-top:10px"></div>
+  <div id="nxQuiz"></div>
+  <label>In the mood for…</label><div class="chips" id="nxMood"></div>
+  <div class="picks" id="nxPicks"></div>
+  <div id="nxPartner"></div>
+  <h3 class="nxh">Can’t decide? Leave it to chance</h3>
+  <div class="stage"><div class="shelfrow" id="shelfrow"></div><div class="pick" id="pick"><div class="chips" id="pkLen" style="justify-content:center"></div><button class="pri" data-act="draw" style="font-size:18px;min-height:52px;padding:0 28px;margin-top:6px">Draw a book</button><p id="pkCount" style="color:#d9bfd3;font-size:14px;margin:8px 0 0"></p></div></div>
+  <div id="nxBuy"></div>
+</section>
+
+<style>
+.jstats{display:flex;flex-wrap:wrap;gap:28px;margin:0 0 20px}
+.jstats b{display:block;font-family:"Young Serif",serif;font-size:36px;font-weight:400}
+.our{background:var(--plum);color:#fbf3f8;border-radius:18px;padding:20px;margin:6px 0 16px}
+.our h3{font-size:24px;margin-bottom:12px}
+.gbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:8px 0}
+.gbar .t{height:14px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden}.gbar .t i{display:block;height:100%;background:var(--sun)}
+.gbar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.vs{width:100%;border-collapse:collapse;margin-top:6px}.vs td,.vs th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.vs th{font-weight:600;color:var(--soft);font-size:14px}.vs td b{font-family:"Young Serif",serif;font-weight:400;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin:14px 0}
+.tile{background:var(--plum2);border-radius:14px;padding:14px}.tile b{display:block;font-family:"Young Serif",serif;font-weight:400;font-size:28px;line-height:1.1}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:120px;margin-top:10px}
+.months>div{display:flex;gap:2px;align-items:end;height:100%}.months i{flex:1;border-radius:3px 3px 0 0;min-height:2px}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:11px;color:var(--soft);text-align:center;margin-top:4px}
+.key{display:flex;gap:14px;font-size:13px;margin-top:8px}.key span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.dnf{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--line);color:var(--ink)}
+.note{padding:12px 0;border-bottom:1px solid var(--line)}.note .pg{font-size:13px;font-weight:700;color:var(--soft)}
+.newnote{display:inline-block;background:var(--sun);color:#22141f;font-weight:700;font-size:13px;padding:4px 10px;border-radius:99px;margin-top:8px;border:0;min-height:0;cursor:pointer}
+.entry{display:grid;grid-template-columns:84px minmax(0,1fr);gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.entry .d{font-size:13px;color:var(--soft);font-weight:600}
+.entry h3{font-size:21px}
+.stars{color:var(--sun);letter-spacing:2px}
+blockquote{margin:10px 0 0;padding:4px 0 4px 14px;border-left:4px solid var(--sun);font-family:"Young Serif",serif}
+</style>
+<section id="journal">
+  <div class="tools"><h2 style="font-size:32px;flex:1">Reading journal</h2><button data-act="logpast">Log a finished book</button></div>
+  <div class="chips" id="jYear"></div>
+  <div id="jOur"></div>
+  <h3 style="font-size:22px;margin:30px 0 4px">Books</h3>
+  <div class="jstats" id="jStats"></div>
+  <div id="entries"></div>
+</section>
+
+<style>
+.kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;align-items:start}
+.kindle{background:#2b2b2b;border-radius:26px;padding:28px 22px 54px;max-width:380px;margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+.kindle canvas{width:100%;height:auto;display:block;border-radius:2px}
+.kindle.side{max-width:520px;padding:22px 28px 22px 54px}
+ol{padding-left:20px}ol li{margin:6px 0}
+code{background:var(--plum2);padding:2px 6px;border-radius:6px;overflow-wrap:anywhere}
+</style>
+<style>
+.verdict{border-radius:18px;padding:22px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:18px;align-items:start;margin-top:18px}
+.verdict.have{background:var(--plum);color:#fbf3f8}
+.verdict.maybe{background:var(--plum2)}
+.verdict.new{background:var(--sun);color:#22141f}
+.verdict h2{font-size:clamp(26px,5vw,34px);margin-bottom:6px}
+.verdict .muted{color:inherit;opacity:.8}
+.verdict .acts button{border-color:currentColor;background:transparent;color:inherit}
+.verdict .acts button.pri{background:#fbf3f8;color:#22141f;border-color:#fbf3f8}
+.verdict.new .acts button.pri{background:#22141f;color:#fff;border-color:#22141f}
+.hist{margin-top:28px}
+.hist .row{cursor:default}
+.tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--plum2);white-space:nowrap}
+.tag.have{background:var(--plum);color:#fbf3f8}.tag.new{background:var(--sun);color:#22141f}
+</style>
+<section id="wish">
+  <div class="tools"><h2 style="font-size:32px;flex:1">Wishlist</h2><button class="pri" data-act="wadd">Add a book</button></div>
+  <p class="muted" style="margin-top:0">Books you’d like to own. Add them here, from a scan on the Shopping tab, or from suggestions on Read next.</p>
+  <div class="chips" id="wChips"></div>
+  <div class="rows" id="wRows"></div>
+  <div style="margin-top:36px;background:var(--plum2);border-radius:18px;padding:18px">
+    <div class="tools" style="margin:0"><h2 style="font-size:26px;flex:1" id="gHead">Secret gift ideas</h2><button data-act="gadd" id="gAddBtn">Add a gift idea</button></div>
+    <p class="muted" style="margin:4px 0 10px" id="gNote"></p>
+    <div class="rows" id="gRows"></div>
+  </div>
+</section>
+
+<section id="shop">
+  <h2 style="font-size:32px">Book shopping</h2>
+  <p class="muted">In a bookshop? Scan a book's barcode to check whether it's already at home.</p>
+  <button class="pri" data-act="shopscan" style="font-size:18px;min-height:56px;padding:0 28px;width:100%;max-width:420px">Scan a barcode</button>
+  <form id="shopForm" class="tools" style="margin-top:12px"><input id="shopQ" type="search" placeholder="Or type an ISBN or a title" aria-label="ISBN or title"><button>Check</button></form>
+  <div id="shopRes"></div>
+  <div class="hist" id="shopHist"></div>
+</section>
+
+<style>
+.set{max-width:720px}
+.set h3{font-size:22px;margin:28px 0 8px}
+.set .card{background:var(--plum2);border-radius:14px;padding:16px 18px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px}
+.kv b{font-weight:600}
+.swrow{display:flex;gap:14px;align-items:center;justify-content:space-between}
+.sw{width:56px;min-width:56px;height:32px;min-height:32px;border-radius:99px;background:var(--line);border:0;padding:0;position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:99px;background:#fff;transition:left .15s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw[aria-checked=true]{background:var(--plum)}.sw[aria-checked=true]::after{left:27px}
+.sw:disabled{opacity:.45}
+.ai{background:var(--plum2);border-radius:14px;padding:16px 18px;margin-bottom:12px;border:2px solid transparent}
+.ai.on{border-color:var(--plum)}
+.ai .keyrow{display:flex;gap:8px;margin-top:10px}
+.ai details{margin-top:10px}.ai summary{cursor:pointer;color:var(--soft);font-size:14px}
+.ok{color:#1f7a4d;font-weight:600}.bad{color:#b3261e;font-weight:600}
+</style>
+<section id="settings" class="set">
+  <h2 style="font-size:32px">Settings</h2>
+  <h3>Readers</h3>
+  <div class="card"><div class="kv" id="setReaders"></div><div class="acts"><button data-act="names">Edit names and emails</button></div></div>
+  <h3>This phone</h3>
+  <div id="setMe"></div>
+  <h3>Sign-in and devices</h3>
+  <div id="setAuth"></div>
+  <h3>AI integrations</h3>
+  <p class="muted" style="margin-top:0">Used to read shelf photos and to find details the free book databases don’t have. Only one can be on at a time.</p>
+  <div class="card" style="margin-bottom:12px"><div class="swrow"><span><b>Use AI for automatic lookups</b><br><span class="muted" style="font-size:14px">When off, the background job only uses free book databases. Scanning and shelf photos still use the AI that’s on.</span></span><button class="sw" role="switch" id="aiAuto" data-act="aiauto" aria-label="Use AI for automatic lookups"></button></div></div>
+  <div id="aiCards"></div>
+  <h3>Book ratings</h3>
+  <p class="muted" style="margin-top:0">Average star ratings from <a href="https://hardcover.app" target="_blank" rel="noopener">Hardcover</a>, a big reading community, with Open Library filling any gaps. Shown on your shelves, picks, suggestions and when shopping.</p>
+  <div class="ai" id="hcCard"></div>
+  <h3>Missing book details</h3>
+  <div class="card"><div id="setEnrich"></div><div class="acts" id="setEnrichActs"></div><p class="muted" style="margin:10px 0 0;font-size:14px">New books with missing details are looked up automatically, free book databases first. A book that can’t be found gets two more tries, a week apart, then it’s left alone. The AI that’s switched on is only used for page counts and genres the free databases don’t have. “Try again now” retries everything still missing, so it can use API credits.</p></div>
+  <h3>Books without a cover</h3>
+  <div id="setNoCover"></div>
+  <h3>Reading tastes</h3>
+  <p class="muted" style="margin-top:0">Used by Read next to pick books for each of you. Ratings in the journal count too.</p>
+  <div id="setTastes"></div>
+  <h3>Import from Goodreads</h3>
+  <p class="muted" style="margin-top:0">On Goodreads (on a computer): My Books → Import and export → Export library, then download the file. Import it here for whoever it belongs to: their ratings, reviews and finished books go into the journal and help Read next.</p>
+  <div id="setImport"></div>
+  <h3>Shelf Kindle</h3>
+  <div class="card"><div class="swrow"><span><b>Use a Kindle as a shelf display</b><br><span class="muted" style="font-size:14px">Shows what you’re each reading on an old Kindle. How it looks is on the <a href="#kindle">Kindle tab</a>.</span></span><button class="sw" role="switch" id="kOn" data-act="kindleon" aria-label="Use a Kindle as a shelf display"></button></div></div>
+</section>
+
+<section id="kindle">
+  <div id="kOff" hidden style="max-width:760px">
+    <h2 style="font-size:32px">The shelf Kindle</h2>
+    <p>An old Kindle can sit on your bookshelf as a little e‑ink display showing what each of you is reading, which page you’re on, your reading goals and any new notes. It updates by itself whenever you change something in the app, and e‑ink only uses power when the picture changes.</p>
+    <p><b>It’s switched off.</b> To switch it on, go to <a href="#settings">Settings</a> → Shelf Kindle.</p>
+    <div class="card" style="margin-top:16px">
+      <h3 style="font-size:22px;margin:0 0 6px">Getting the normal Kindle back</h3>
+      <p style="margin-top:0">Now that the shelf display is switched off, a Kindle that’s on Wi‑Fi goes back to its normal home screen by itself within about 5 minutes. It won’t show the shelf again, even after a restart, until you switch the display back on.</p>
+      <p><b>Still showing the shelf after 5 minutes?</b> Try these in order:</p>
+      <ol>
+        <li><b>Restart it twice in a row.</b> Hold the power button for about 20 seconds until the screen goes blank and it restarts. Wait until it has finished starting up, then do the same again. It stays a normal Kindle until it next restarts.</li>
+        <li><b>Use the minute and a half after a restart.</b> After any restart, there’s about 90 seconds before the shelf display takes over. In that time, open KUAL → Our shelves → <b>Turn off start-up</b>. Kindles set up with an older kit only wait about 45 seconds, so be quick.</li>
+        <li><b>Use a computer.</b> Plug the Kindle into your computer and restart it while it’s connected, so it shows up as a drive. Create an empty file called <code>ourshelves_off</code> at the top level of the drive, next to the <code>extensions</code> folder. Eject the Kindle and restart it: it starts as a normal Kindle. Delete that file when you want the shelf display back.</li>
+      </ol>
+      <p class="muted" style="font-size:14px;margin-bottom:0">If none of these work, your Kindle probably has an older kit that doesn’t check this switch. Use the computer method above, then copy on the latest <a href="/api/kindle-kit" download="ourshelves-kindle.zip">Kindle kit</a> while it’s connected, keeping your existing <code>config.sh</code>. Then open KUAL and choose <b>Turn on start-up</b> once to install the new start-up behaviour.</p>
+    </div>
+    <p style="margin-top:16px"><b>To use it again:</b> switch it on in Settings, then on the Kindle open KUAL → Our shelves → Start the shelf display.</p>
+    <h3 style="font-size:22px;margin-top:24px">Setting up a Kindle</h3>
+    <ol>
+      <li><b>Check your Kindle can be jailbroken.</b> Most Kindles from the last ten years can. The jailbreak guides at <a href="https://kindlemodding.org" target="_blank" rel="noopener">kindlemodding.org</a> tell you which method suits your model and software version.</li>
+      <li><b>Jailbreak it</b> by following that guide, then install the hotfix, KUAL and MRPI from the same site. It takes about an hour and needs a computer and a USB cable.</li>
+      <li><b>Copy the shelf display onto it.</b> <a href="/api/kindle-kit" download="ourshelves-kindle.zip">Download the Kindle kit</a>, unzip it, plug the Kindle into your computer and copy the <code>extensions</code> folder from the kit onto the Kindle, merging it with the one already there. Your Kindle’s private picture address is already inside it, so keep the kit to yourselves.</li>
+      <li><b>Start it.</b> On the Kindle, open KUAL → Our shelves → <b>Turn on start-up</b>, so it comes back after a restart. Then open KUAL again and choose <b>Start the shelf display</b>. Do it in that order: KUAL closes once the display starts.</li>
+      <li><b>Leave it on a USB charger</b> on the shelf.</li>
+    </ol>
+  </div>
+  <div class="kgrid" id="kOnView">
+    <div class="kindle"><canvas id="kc" width="600" height="800" aria-label="Kindle screensaver preview"></canvas></div>
+    <div>
+      <h2 style="font-size:32px">The shelf Kindle</h2>
+      <p>This is exactly what the Kindle on the shelf shows. Whenever either of you updates a bookmark, starts or finishes a book, the picture is sent to the Kindle automatically. It checks for a new one every few minutes.</p>
+      <label>How the Kindle stands</label><div class="chips" id="kLayout"></div>
+      <div id="kTurnWrap"><label>Which way is its top pointing?</label><div class="chips" id="kTurn"></div></div>
+      <p><b id="kSync">Waiting for the first update…</b></p>
+      <p class="muted" style="font-size:14px">Setting up a Kindle? <a href="/api/kindle-kit" download="ourshelves-kindle.zip">Download the Kindle kit</a> and follow the steps under Settings → Shelf Kindle (switch it off to see them).</p>
+      <p class="muted" style="font-size:14px">Need the normal Kindle back? Switch off Settings → Shelf Kindle and it returns to normal within a few minutes, or restart the Kindle twice in a row.</p>
+      <p class="muted">Nothing showing on the Kindle? Tap the button to send the picture again.</p>
+      <button data-act="kpush">Send to the Kindle now</button>
+      <p class="muted" id="kdlMsg"></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>
+#ov{position:fixed;inset:0;background:rgba(20,8,18,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:0}
+#ov.on{display:flex}
+#dlg{background:var(--bg);width:min(560px,100%);max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:22px 20px 26px}
+@media(min-width:700px){#ov{align-items:center}#dlg{border-radius:20px}}
+#dlg h2{font-size:26px;margin-bottom:6px}
+.dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:flex-end}
+.dacts .l{margin-right:auto}
+.starin{display:flex;gap:4px}
+.starin button{font-size:26px;min-width:44px;padding:0;border:0;background:none;color:var(--line)}
+.starin button.on{color:var(--sun)}
+.cands label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.cands input{width:22px;min-height:22px;margin-top:2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+<div id="ov" role="dialog" aria-modal="true"><div id="dlg"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// Only rebuild a section when its content has actually changed, so cover images don't reload.
+Object.defineProperty(Element.prototype,'hset',{set(v){if(this._h!==v){this._h=v;this.innerHTML=v}},configurable:true});
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const PAL=['#7b2d4f','#2f5d62','#a2562b','#3d4f8a','#5c6b2e','#8a3b2e','#4a3a6b','#1f6f5c','#9b6a12','#5e2a2a','#2e4a5e','#6e3f7a'];
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))|0;return PAL[Math.abs(h)%PAL.length]};
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/^(the|a|an)\s+/,'').replace(/[^a-z0-9 ]/g,'').replace(/\s+/g,' ').trim();
+const dshort=t=>t?new Date(t).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
+const ago=t=>{if(!t)return'';const d=Math.floor((Date.now()-t)/864e5);return d<=0?'today':d==1?'yesterday':d<7?d+' days ago':d<14?'last week':Math.floor(d/7)+' weeks ago'};
+
+/* ---- state ---- */
+const S={books:new Map(),journal:new Map(),wish:new Map(),gift:new Map(),note:new Map(),meta:{},current:{a:null,b:null},names:{a:'',b:''},display:{layout:'upright',turn:'left',kindle:true},loaded:false};
+const other=r=>r=='a'?'b':'a';
+let me=ls.get('shelf.me')||'a';
+const name=r=>S.names[r]||(r=='a'?'Reader one':'Reader two');
+const init=r=>(name(r)[0]||'?').toUpperCase();
+
+/* ---- storage: the shared library lives on your own server ---- */
+let CFG={email:'',identify:false,kindleUrl:''};
+let pending=[];try{pending=JSON.parse(ls.get('shelf.pending')||'[]')}catch(e){pending=[]}
+const savePending=()=>ls.set('shelf.pending',JSON.stringify(pending));
+let online=true,etag='',lastRaw='';
+function applyLocal(path,obj){
+  const [col,id]=path.split('/');
+  if(['books','journal','wish','gift','note'].includes(col)){obj?S[col].set(id,obj):S[col].delete(id)}
+  else if(col=='current'){S.current[id]=obj}
+  else if(col=='meta'){if(obj)S.meta[id]=obj;else delete S.meta[id];if(id=='readers')S.names=obj||{};if(id=='display')S.display={kindle:true,...(obj||{})}}
+}
+async function put(path,obj){
+  applyLocal(path,obj);
+  renderAll();
+  pending=pending.filter(x=>x.path!==path);pending.push({path,obj});savePending();
+  flush();
+  kindleSoon();
+}
+let flushing=false;
+async function flush(){
+  if(flushing)return;flushing=true;
+  try{
+    while(pending.length){
+      const {path,obj}=pending[0];
+      const r=await fetch('/api/item/'+path,obj?{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(obj)}:{method:'DELETE'});
+      if(r.status==403&&(r.headers.get('content-type')||'').includes('json')){const d=await r.json().catch(()=>({}));toast(d.error||'That change wasn’t allowed');pending.shift();savePending();etag='';lastRaw='';setTimeout(load,300);continue}
+      if(r.status==403){status('signin');break}
+      if(!r.ok&&r.status>=500)throw new Error('server '+r.status);
+      pending.shift();savePending();
+    }
+    online=true;
+  }catch(e){console.error(e);online=false;setTimeout(()=>{flushing=false;flush()},15000);status();return}
+  flushing=false;status();
+}
+async function load(){
+  try{
+    const r=await fetch('/api/state',{headers:etag?{'if-none-match':etag}:{},cache:'no-store'});
+    if(r.status==401){await authStatus();signinFlow('Please sign in again.');return}
+    if(r.status==403){status('signin');return}
+    if(r.status==304){online=true;status();return}
+    if(!r.ok)throw new Error('state '+r.status);
+    etag=r.headers.get('etag')||'';
+    const raw=await r.text();
+    if(raw===lastRaw&&!pending.length){online=true;status();return}
+    lastRaw=raw;
+    const d=JSON.parse(raw);
+    for(const k of ['books','journal','wish','gift','note'])S[k]=new Map(Object.entries(d[k]||{}));
+    S.current={a:d.current?.a||null,b:d.current?.b||null};
+    S.meta={...(d.meta||{})};
+    if(d.meta?.readers)S.names={...d.meta.readers};
+    S.display={kindle:true,...(d.meta?.display||{})};
+    // keep our own unsent changes on top
+    for(const {path,obj} of pending)applyLocal(path,obj);
+    S.loaded=true;online=true;clearTimeout(slow);
+    autoMe();renderAll();kindleSoon();
+    if(!S.names.a&&!ov.classList.contains('on'))askNames();
+  }catch(e){console.error(e);online=false;status()}
+}
+function autoMe(){
+  // Who this phone belongs to comes from the email it signed in with; it can't be switched.
+  let r=CFG.reader||'';
+  if(!r){const e=(CFG.email||'').toLowerCase();for(const x of ['a','b'])if(e&&(S.names['email_'+x]||'').toLowerCase()==e)r=x}
+  if(r&&me!==r){me=r;ls.set('shelf.me',r);nx.for=null}
+}
+let slow=setTimeout(()=>status('slow'),10000);
+function status(k){
+  const el=$('#status');
+  if(k=='signin'){el.textContent='Your sign-in has expired. Reload the page to sign in again.';return}
+  if(k=='slow'&&!S.loaded){el.textContent='Still connecting…';return}
+  if(!S.loaded&&online){el.textContent='Opening the library…';return}
+  if(!online){el.textContent='Offline. Your changes are kept on this phone and will be sent when you’re back online.';return}
+  const n=S.books.size;el.textContent=(pending.length?'Saving… · ':'')+(n?n.toLocaleString()+' book'+(n==1?'':'s')+' on the shelves':'Add your first book on the Shelves tab');
+}
+
+async function refreshCfg(){try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){CFG=await r.json();$('#photoBtn').hidden=!CFG.identify}}catch(e){}autoMe();renderAll()}
+/* ---- sign-in, first-run setup, invites and devices (built-in sign-in mode) ---- */
+let AUTH={mode:'access'};
+async function authStatus(){try{const r=await fetch('/api/auth/status',{cache:'no-store'});if(r.ok)AUTH=await r.json()}catch(e){}return AUTH}
+const gateEl=()=>$('#gate');
+function gate(html){const g=gateEl();g.innerHTML=`<div class="gbox">${html}</div>`;g.hidden=false;g.scrollTop=0;const f=g.querySelector('input:not([type=hidden])');if(f)setTimeout(()=>f.focus(),50)}
+function ungate(){gateEl().hidden=true;gateEl().innerHTML=''}
+const gErr=(m)=>{let e=gateEl().querySelector('.err');if(!e){e=document.createElement('div');e.className='err';gateEl().querySelector('form')?.appendChild(e)}e.textContent=m};
+async function authPost(path,body){const r=await fetch('/api/auth/'+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body||{})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Something went wrong');return d}
+const pw2=(f)=>{const a=String(f.get('password')||''),b=String(f.get('password2')||'');if(a.length<8)throw new Error('Choose a password of at least 8 characters.');if(a!==b)throw new Error('The two passwords don’t match.');return a};
+function gateForm(onSubmit){gateEl().querySelector('form').addEventListener('submit',async e=>{e.preventDefault();const btn=e.target.querySelector('.pri');if(btn)btn.disabled=true;try{await onSubmit(new FormData(e.target))}catch(err){gErr(err.message)}if(btn)btn.disabled=false})}
+let QRP=null;function loadQr(){return QRP||(QRP=new Promise((ok,no)=>{if(window.qrcode)return ok();const sc=document.createElement('script');sc.src='/qrcode.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}))}
+async function qrSvg(text){try{await loadQr();const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return ''}}
+async function linkBlock(url,shareText){
+  return `<div class="qr">${await qrSvg(url)}</div><div class="linkbox">${esc(url)}</div><div class="acts" style="justify-content:center"><button type="button" data-act="copylink" data-u="${esc(url)}">Copy link</button>${navigator.share?`<button type="button" data-act="sharelink" data-u="${esc(url)}" data-t="${esc(shareText||'')}">Send…</button>`:''}</div>`;
+}
+// First run: create the library
+function setupFlow(){
+  gate(`<div class="steps"><i class="on"></i><i></i><i></i></div><h1>Welcome to Our shelves</h1><p>A private library for the two of you. Let’s set it up: it takes about a minute.</p>
+  <form>${AUTH.needsCode?`<label for="sc">Setup code</label><input id="sc" name="code" required autocomplete="off" placeholder="The code you chose when you deployed the app">`:''}
+  <label for="sn">Your name</label><input id="sn" name="name" required autocomplete="given-name">
+  <label for="sp">Your partner’s name</label><input id="sp" name="partner" required>
+  <label for="sl">Name for your library</label><input id="sl" name="library" placeholder="Our shelves">
+  <label for="pw">Choose a password</label><input id="pw" name="password" type="password" required autocomplete="new-password" minlength="8">
+  <label for="pw2">Type it again</label><input id="pw2" name="password2" type="password" required autocomplete="new-password">
+  <p style="font-size:14px;margin:8px 0 0">This phone stays signed in, so you’ll rarely need it.</p>
+  <button class="pri">Create our library</button></form>`);
+  gateForm(async f=>{const password=pw2(f);await authPost('setup',{code:f.get('code'),name:f.get('name'),partner:f.get('partner'),library:f.get('library'),password});AUTH=await authStatus();inviteStep()});
+}
+async function inviteStep(){
+  const d=await authPost('link',{kind:'join'}),p=AUTH.readers.b||'your partner';
+  gate(`<div class="steps"><i class="on"></i><i class="on"></i><i></i></div><h1>Invite ${esc(p)}</h1><p>Send ${esc(p)} this link, or let them scan the code with their phone’s camera. They’ll choose their own password. The link works for 7 days.</p>${await linkBlock(d.url,'Join our library on Our shelves')}
+  <form><button class="pri">Next</button></form><p style="font-size:14px">You can send a new invite any time from Settings.</p>`);
+  gateForm(async()=>extrasStep());
+}
+function extrasStep(){
+  gate(`<div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div><h1>You’re all set</h1><p>Start by adding books on the Shelves tab: scan a barcode, photograph a whole shelf, or import from Goodreads. A few optional extras live in Settings:</p>
+  <div class="extras"><div><b>Taste quiz</b>One minute, on Read next, so picks suit you.</div><div><b>Import from Goodreads</b>Brings in your ratings and finished books.</div><div><b>AI integration</b>Reads shelf photos and fills in details. Add a Claude, OpenAI or Gemini key.</div><div><b>Book ratings</b>Add a free Hardcover key to see star ratings.</div><div><b>Shelf Kindle</b>Turn an old Kindle into a “Now reading” display.</div></div>
+  <form><button class="pri">Start using Our shelves</button></form>`);
+  gateForm(async()=>{ungate();location.hash='#shelves';startApp()});
+}
+// Sign in
+function signinFlow(err){
+  const R=AUTH.readers||{},J=AUTH.joined||{};let who=ls.get('shelf.me')||'a';if(!J[who])who='a';
+  gate(`<h1>${esc(AUTH.library||'Our shelves')}</h1><p>Who’s signing in?</p><form><div class="who">${['a','b'].filter(r=>J[r]).map(r=>`<button type="button" class="${who==r?'on':''}" data-who="${r}">${esc(R[r]||(r=='a'?'Reader one':'Reader two'))}</button>`).join('')}</div><input type="hidden" name="reader" value="${who}">
+    <label for="lp">Password</label><input id="lp" name="password" type="password" required autocomplete="current-password">
+    <button class="pri">Sign in</button></form><button class="lnk" data-act="forgot">Forgotten your password?</button>`);
+  gateEl().querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click',()=>{gateEl().querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x==b));gateEl().querySelector('[name=reader]').value=b.dataset.who}));
+  if(err)gErr(err);
+  gateForm(async f=>{const d=await authPost('login',{reader:f.get('reader'),password:f.get('password')});ls.set('shelf.me',d.me);ungate();startApp()});
+}
+function forgotFlow(){
+  const R=AUTH.readers||{};
+  gate(`<h1>Forgotten password</h1><p>The easiest fix: ask the other person to open <b>Settings → Sign-in and devices</b> and tap <b>Send a password reset link</b>.</p>
+  ${AUTH.needsCode?`<h2>Or use the setup code</h2><p>The code chosen when the app was deployed.</p><form><label>Whose password?</label><div class="who">${['a','b'].filter(r=>(AUTH.joined||{})[r]).map((r,i)=>`<button type="button" class="${i?'':'on'}" data-who="${r}">${esc(R[r]||r)}</button>`).join('')}</div><input type="hidden" name="reader" value="a">
+  <label for="rc">Setup code</label><input id="rc" name="code" required autocomplete="off"><label for="pw">New password</label><input id="pw" name="password" type="password" required autocomplete="new-password"><label for="pw2">Type it again</label><input id="pw2" name="password2" type="password" required autocomplete="new-password"><button class="pri">Reset and sign in</button></form>`:'<form></form>'}
+  <button class="lnk" data-act="backsignin">Back to sign in</button>`);
+  gateEl().querySelectorAll('[data-who]').forEach(b=>b.addEventListener('click',()=>{gateEl().querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('on',x==b));gateEl().querySelector('[name=reader]').value=b.dataset.who}));
+  if(AUTH.needsCode)gateForm(async f=>{const password=pw2(f);const d=await authPost('recover',{reader:f.get('reader'),code:f.get('code'),password});ls.set('shelf.me',d.me);ungate();startApp()});
+}
+// One-time links: joining, resetting a password, adding a device
+async function linkFlow(kind,tok){
+  history.replaceState(null,'',location.pathname);
+  let info;try{const r=await fetch('/api/auth/link?t='+encodeURIComponent(tok),{cache:'no-store'});info=await r.json();if(!r.ok)throw new Error(info.error)}
+  catch(e){gate(`<h1>That link has run out</h1><p>${esc(e.message||'It may have expired or already been used.')} Ask for a new one.</p><form><button class="pri">Go to sign in</button></form>`);gateForm(async()=>{await authStatus();AUTH.setup?signinFlow():setupFlow()});return}
+  if(info.kind=='join'){
+    gate(`<h1>Join ${esc(info.library||'Our shelves')}</h1><p>${esc(info.from||'Your partner')} has invited you to your shared library.</p><form><label for="jn">Your name</label><input id="jn" name="name" required value="${esc(info.name||'')}"><label for="pw">Choose a password</label><input id="pw" name="password" type="password" required autocomplete="new-password"><label for="pw2">Type it again</label><input id="pw2" name="password2" type="password" required autocomplete="new-password"><p style="font-size:14px;margin:8px 0 0">This phone stays signed in, so you’ll rarely need it.</p><button class="pri">Join</button></form>`);
+    gateForm(async f=>{const password=pw2(f);const d=await authPost('use',{token:tok,name:f.get('name'),password});ls.set('shelf.me',d.me);ungate();startApp();setTimeout(()=>toast('Welcome! Try the taste quiz on Read next.'),800)});
+  }else if(info.kind=='reset'){
+    gate(`<h1>New password</h1><p>Choose a new password for ${esc(info.name||'yourself')}.</p><form><label for="pw">New password</label><input id="pw" name="password" type="password" required autocomplete="new-password"><label for="pw2">Type it again</label><input id="pw2" name="password2" type="password" required autocomplete="new-password"><button class="pri">Save and sign in</button></form>`);
+    gateForm(async f=>{const password=pw2(f);const d=await authPost('use',{token:tok,password});ls.set('shelf.me',d.me);ungate();startApp()});
+  }else{
+    gate(`<h1>Sign in this device?</h1><p>This signs this phone or tablet in as <b>${esc(info.name||'you')}</b>. Only do this on your own device.</p><form><button class="pri">Sign in as ${esc(info.name||'me')}</button></form>`);
+    gateForm(async()=>{const d=await authPost('use',{token:tok});ls.set('shelf.me',d.me);ungate();startApp()});
+  }
+}
+// Settings: sign-in and devices
+async function showLink(kind){
+  try{
+    const d=await authPost('link',{kind}),p=name(other(me));
+    const t={join:['Invite '+p,`Send ${p} this link or let them scan the code. It works for 7 days.`],reset:['Reset link for '+p,`Send ${p} this link so they can choose a new password. It works for 2 days.`],pair:['Add another device',`Open this link on your other phone or tablet, or scan the code with it. It signs that device in as you, and works once, for 15 minutes.`]}[kind];
+    open(`<form><h2>${esc(t[0])}</h2><p class="muted" style="margin-top:0">${esc(t[1])}</p>${await linkBlock(d.url,kind=='join'?'Join our library on Our shelves':'')}<div class="dacts"><button type="button" class="pri" data-act="close">Done</button></div></form>`);
+  }catch(e){toast(e.message)}
+}
+function passwordForm(){
+  open(`<form><h2>Change your password</h2><label for="cp">Current password</label><input id="cp" name="current" type="password" required autocomplete="current-password"><label for="pw">New password</label><input id="pw" name="password" type="password" required autocomplete="new-password"><label for="pw2">Type it again</label><input id="pw2" name="password2" type="password" required autocomplete="new-password"><p class="muted" id="cpMsg"></p><div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,async f=>{
+    try{const password=pw2(f);await authPost('password',{current:f.get('current'),password});close();toast('Password changed. Your other devices will need to sign in again.')}catch(e){$('#cpMsg').textContent=e.message}
+  });
+}
+function renderAuthCard(){
+  const el=$('#setAuth');if(!el)return;
+  if(AUTH.mode!=='builtin'){el.previousElementSibling.hidden=true;el.hidden=true;return}
+  const p=name(other(me)),joined=(AUTH.joined||{})[other(me)];
+  el.hset=`<div class="card"><p style="margin:0 0 6px">Signed in as <b>${esc(name(me))}</b> on this phone. It stays signed in.</p>
+    <div class="acts">${joined?`<button data-act="authlink" data-k="reset">Send ${esc(p)} a password reset link</button>`:`<button class="pri" data-act="authlink" data-k="join">Invite ${esc(p)}</button>`}<button data-act="authlink" data-k="pair">Add another device</button><button data-act="authpw">Change password</button></div>
+    <div class="acts"><button class="ghost" data-act="authall">Sign out other devices</button><button class="ghost" data-act="authout">Sign out of this phone</button></div></div>`;
+}
+
+/* ---- header ---- */
+function renderHeader(){
+  $('#meName').textContent=CFG.reader?name(me):'';
+}
+
+/* ---- book bits ---- */
+const kfmt=n=>n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'m':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1).replace(/\.0$/,'')+'k':String(n);
+const rStars=x=>x&&x.rating&&x.rating.count?`<span class="rt" title="${esc(x.rating.avg.toFixed(2))} from ${esc(x.rating.count.toLocaleString())} ratings on ${x.rating.src=='hardcover'?'Hardcover':'Open Library'}">★ ${esc(x.rating.avg.toFixed(1))} <small>${esc(kfmt(x.rating.count))}</small></span>`:'';
+const coverUrl=b=>{if(!b)return'';const ok=(x,re)=>x&&re.test(String(x));
+  if(b.cover&&b.cover.id)return'/api/bookcover/'+b.cover.id+'?v='+b.cover.v;
+  if(ok(b.coverIsbn,/^\d{13}$/))return'/api/cover/'+b.coverIsbn+'?v=2';
+  if(ok(b.coverOl,/^\d+$/))return'/api/olcover/'+b.coverOl;
+  if(ok(b.coverG,/^[A-Za-z0-9_-]{6,20}$/))return'/api/gcover/'+b.coverG;
+  if(ok(b.isbn,/^[0-9Xx]{10,13}$/))return'/api/cover/'+b.isbn+'?v=2';
+  if(ok(b.isbnGuess,/^\d{13}$/))return'/api/cover/'+b.isbnGuess+'?v=2';return''};
+const hasCover=b=>!!(b.cover||b.coverIsbn||b.coverOl||b.coverG);
+const enrichWanted=b=>{const need=!b.pages||!(b.tags&&b.tags.length)||!hasCover(b);const e=b.enrich||{};return !!b.title&&need&&(e.tries||0)<3&&!(e.last&&Date.now()-e.last<7*864e5)};
+const spine=(b,w)=>`<div class="book" style="background:${hue(b.title+b.author)}${w?';width:'+w+'px;height:'+Math.round(w*1.46)+'px':''}"><span>${esc(b.title)}</span><small>${esc(b.author)}</small>${coverUrl(b)?`<img src="${coverUrl(b)}" alt="" loading="lazy" onerror="this.remove()">`:''}</div>`;
+const thumb=b=>coverUrl(b)?`<img class="sp" src="${coverUrl(b)}" alt="" loading="lazy" style="background:${hue(b.title+b.author)}" onerror="this.outerHTML='<span class=&quot;sp&quot; style=&quot;background:${hue(b.title+b.author)}&quot;></span>'">`:`<span class="sp" style="background:${hue(b.title+b.author)}"></span>`;
+const isRead=(b,r)=>!!(b.readBy&&b.readBy[r]);
+
+/* ---- now ---- */
+function renderNow(){
+  $('#nowCards').hset=['a','b'].map(r=>{
+    const c=S.current[r],b=c&&c.bookId&&S.books.get(c.bookId);
+    if(!b)return `<div class="nowcard"><div class="who">${esc(name(r))}</div><div class="empty" style="grid-column:1/-1"><p>Between books.</p><div class="acts" style="justify-content:center"><button class="pri" data-act="choose" data-r="${r}">Choose from the shelves</button><button data-act="gonext" data-r="${r}">Draw one for me</button></div></div></div>`;
+    const pct=c.page&&b.pages?Math.min(100,Math.round(c.page/b.pages*100)):0;
+    const pg=c.page?`Page ${c.page}${b.pages?' of '+b.pages:''}`:'Bookmark’s in the book';
+    return `<div class="nowcard"><div class="who">${esc(name(r))}</div>${spine(b)}<div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)}</div>
+      ${c.page&&b.pages?`<div class="bar"><i style="width:${pct}%"></i></div>`:'<div style="height:12px"></div>'}
+      <div><b>${esc(pg)}</b>${c.page&&b.pages?` <span class="muted">· ${pct}%</span>`:''}</div>
+      <div class="muted" style="font-size:14px">${c.updatedAt?'Updated '+ago(c.updatedAt):''}</div>
+      ${r==me?noteBadge(c.bookId):''}
+      <div class="acts"><button class="pri" data-act="page" data-r="${r}">Update page</button><button data-act="finish" data-r="${r}">Finished it</button>${r==me?`<button data-act="notes" data-id="${esc(c.bookId)}">Notes${noteCount(c.bookId)?' ('+noteCount(c.bookId)+')':''}</button>`:''}<button class="ghost" data-act="dnf" data-r="${r}">Stopped reading</button><button class="ghost" data-act="choose" data-r="${r}">Switch book</button></div></div>${c.page?'<span class="ribbon"></span>':''}</div>`;
+  }).join('');
+  const y=String(new Date().getFullYear());
+  const yr=[...S.journal.values()].filter(j=>j.status!=='dnf'&&String(j.finishedOn||'').startsWith(y));
+  const unread=[...S.books.values()].filter(b=>!isRead(b,'a')&&!isRead(b,'b')).length;
+  $('#nowStats').hset=[[S.books.size,'books on the shelves'],[unread,'unread by either of you'],[yr.filter(j=>j.reader=='a').length,'finished by '+name('a')+' in '+y],[yr.filter(j=>j.reader=='b').length,'finished by '+name('b')+' in '+y]].map(([n,l])=>`<div><b>${n.toLocaleString()}</b><span class="muted">${esc(l)}</span></div>`).join('');
+}
+
+/* ---- shelves ---- */
+let shelfF='all',shelfLimit=150;
+const SHELF_F=()=>[['all','Everything'],['ua','Unread by '+name('a')],['ub','Unread by '+name('b')],['un','Unread by both'],['rb','Read by both'],['recent','Recently added'],['top','Highest rated']];
+function renderShelves(){
+  $('#shelfChips').hset=SHELF_F().map(([k,l])=>`<button class="chip ${shelfF==k?'on':''}" data-act="sf" data-k="${k}">${esc(l)}</button>`).join('');
+  const q=norm($('#q').value);
+  let list=[...S.books.entries()];
+  if(q)list=list.filter(([,b])=>norm(b.title+' '+b.author).includes(q)||norm(b.author).includes(q));
+  const f={ua:b=>!isRead(b,'a'),ub:b=>!isRead(b,'b'),un:b=>!isRead(b,'a')&&!isRead(b,'b'),rb:b=>isRead(b,'a')&&isRead(b,'b')}[shelfF];
+  if(f)list=list.filter(([,b])=>f(b));
+  if(shelfF=='recent')list.sort((x,y)=>(y[1].addedAt||0)-(x[1].addedAt||0));
+  else if(shelfF=='top')list=list.filter(([,b])=>b.rating&&b.rating.count).sort((x,y)=>(y[1].rating.avg-x[1].rating.avg)||(y[1].rating.count-x[1].rating.count));
+  else list.sort((x,y)=>norm(x[1].author.split(' ').pop()).localeCompare(norm(y[1].author.split(' ').pop()))||norm(x[1].title).localeCompare(norm(y[1].title)));
+  const ow=$('#owned');
+  if(q.length>2){ow.hset=list.length?`<div class="owned yes">Yes — you have ${list.length==1?'it':list.length+' matches'}.</div>`:`<div class="owned no">Not on your shelves (as far as the catalogue knows).</div>`}else ow.hset='';
+  const cur=new Set(['a','b'].map(r=>S.current[r]&&S.current[r].bookId));
+  $('#rows').hset=list.slice(0,shelfLimit).map(([id,b])=>`<button class="row" data-act="edit" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${b.rating?rStars(b)+' · ':''}${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}${(b.tags||[]).length?' · '+esc(b.tags.join(', ')):''}</span></span><span class="marks">${['a','b'].map(r=>`<span class="mk ${isRead(b,r)?'on':''} ${S.current[r]&&S.current[r].bookId==id?'cur':''}" title="${esc(name(r))}${isRead(b,r)?' has read this':''}">${esc(init(r))}</span>`).join('')}</span></button>`).join('')||(S.books.size?'<p class="muted" style="padding:14px 0">Nothing matches.</p>':'<div class="empty" style="margin-top:14px"><h3>The shelves are empty</h3><p class="muted">Add books one at a time, photograph a shelf, or paste a list.</p></div>');
+  $('#rowsMore').hset=list.length>shelfLimit?`Showing ${shelfLimit} of ${list.length.toLocaleString()}. <button data-act="more">Show more</button>`:'';
+}
+
+/* ---- read next: tastes, moods, picks with reasons, partner picks, books to buy ---- */
+const GENRES=['fantasy','science fiction','horror','crime','mystery','thriller','historical fiction','literary fiction','classics','romance','humour','history','biography','true crime','science','short stories','poetry','young adult','graphic novels','non-fiction'];
+const MOODS=['cosy','dark','funny','gripping','thoughtful','adventurous','romantic','informative','emotional','mysterious'];
+const ALIAS={'sci fi':'science fiction','scifi':'science fiction','sf':'science fiction','humor':'humour','comedy':'humour','ya':'young adult','nonfiction':'non fiction','historical':'historical fiction','literary':'literary fiction','classic':'classics','graphic novel':'graphic novels','crime fiction':'crime'};
+const gkey=t=>{const n=norm(t);return ALIAS[n]||n};
+const MOOD_FROM={dark:['horror','thriller','crime','true crime','gothic','dystopian','war'],gripping:['thriller','mystery','crime','suspense','action','adventure'],mysterious:['mystery','crime','detective','gothic','suspense'],funny:['humour','satire'],romantic:['romance'],adventurous:['fantasy','science fiction','adventure','action','tie in'],informative:['history','biography','science','non fiction','memoir','politics','true crime','travel'],thoughtful:['literary fiction','classics','philosophy','poetry','historical fiction','memoir'],cosy:['cosy','cozy','cosy mystery','feel good','childrens'],emotional:['literary fiction','memoir','romance','drama']};
+function moodsOf(b){
+  if(Array.isArray(b.moods)&&b.moods.length)return b.moods;
+  const ts=(b.tags||[]).map(gkey);return MOODS.filter(m=>(MOOD_FROM[m]||[]).some(t=>ts.includes(gkey(t))));
+}
+const prefs=r=>S.meta['prefs_'+r]||null;
+const isDnf=(b,r)=>!!(b.dnf&&b.dnf[r]);
+let nx={for:null,mood:'',len:'any',top:false};
+const nxFor=()=>nx.for||me;
+function ratingsBy(r){const m=new Map();for(const j of S.journal.values())if(j.reader==r&&j.status!=='dnf'&&j.rating){const k=j.bookId||('t:'+norm(j.title));m.set(k,{...j})}return [...m.values()]}
+// Score one book for one reader, with the reasons behind it.
+function scoreFor(id,b,r){
+  const P=prefs(r)||{},why=[];let sc=0;
+  const tags=(b.tags||[]).map(gkey),moods=moodsOf(b);
+  const likeG=(P.genres||[]).map(gkey),avoidG=(P.avoid||[]).map(gkey);
+  const g=tags.filter(t=>likeG.includes(t));if(g.length){sc+=3*g.length;why.push('You like '+g[0])}
+  if(tags.some(t=>avoidG.includes(t)))sc-=6;
+  const mm=moods.filter(m=>(P.moods||[]).includes(m));if(mm.length)sc+=mm.length;
+  const L=P.length||'any',pg=b.pages||0;
+  if(L=='short'&&pg&&pg<300)sc+=1;if(L=='long'&&pg>450)sc+=1;if(L=='short'&&pg>500)sc-=1;
+  // past reads
+  const mine=ratingsBy(r);
+  const lovedAuthor=mine.find(j=>j.rating>=4&&j.author&&b.author&&norm(j.author).split(' ').pop()==norm(b.author).split(' ').pop());
+  if(lovedAuthor){sc+=4;why.unshift('You loved '+lovedAuthor.title)}
+  let tagLove=0;for(const j of mine){const jb=S.books.get(j.bookId);if(!jb)continue;const ov=(jb.tags||[]).map(gkey).filter(t=>tags.includes(t)).length;if(ov)tagLove+=(j.rating>=4?1:j.rating<=2?-1:0)}
+  sc+=Math.max(-3,Math.min(3,tagLove));
+  // what they're reading now
+  const c=S.current[r],cb=c&&c.bookId&&S.books.get(c.bookId);
+  if(cb&&c.bookId!==id){const ov=(cb.tags||[]).map(gkey).filter(t=>tags.includes(t)).length+moodsOf(cb).filter(m=>moods.includes(m)).length;if(ov>=2){sc+=2;why.push('Like '+cb.title)}}
+  // partner's rating
+  const pj=ratingsBy(other(r)).find(j=>j.bookId==id);
+  if(pj&&pj.rating>=4){sc+=pj.rating==5?4:3;why.unshift(name(other(r))+' gave it '+pj.rating+'★')}
+  if(pj&&pj.rating<=2)sc-=1;
+  if(b.dnf&&b.dnf[r+'Later'])sc-=2;
+  if(b.rating&&b.rating.count>=20)sc+=Math.max(-2,Math.min(2,(b.rating.avg-3.8)*2.5));
+  return {sc,why};
+}
+function eligible(id,b,r){
+  if(isRead(b,r)||isDnf(b,r))return false;
+  if(['a','b'].some(x=>S.current[x]&&S.current[x].bookId==id))return false;
+  const until=(prefs(r)?.snoozed||{})[id];if(until&&until>Date.now())return false;
+  if(nx.mood&&!moodsOf(b).includes(nx.mood))return false;
+  if(nx.top&&!(b.rating&&b.rating.avg>=4))return false;
+  return true;
+}
+function picks(){
+  const f=nxFor(),rs=f=='both'?['a','b']:[f];
+  return [...S.books.entries()].filter(([id,b])=>rs.every(r=>eligible(id,b,r))).map(([id,b])=>{
+    const parts=rs.map(r=>scoreFor(id,b,r));
+    return {id,b,sc:parts.reduce((s,x)=>s+x.sc,0)+Math.random()*0.8,why:[...new Set(parts.flatMap(x=>x.why))].slice(0,2)}
+  }).sort((x,y)=>y.sc-x.sc);
+}
+function renderNext(){
+  if(!$('#nxPicks'))return;
+  const f=nxFor(),P=f=='both'?(prefs('a')&&prefs('b')):prefs(f);
+  $('#nxTitle').textContent=f=='both'?'What should you read together?':'What should '+(f==me?'you':name(f))+' read next?';
+  $('#nxFor').hset=[[me,'For me'],[other(me),'For '+name(other(me))],['both','To read together']].map(([k,l])=>`<button class="chip ${f==k?'on':''}" data-act="nxfor" data-k="${k}">${esc(l)}</button>`).join('');
+  const needQuiz=f=='both'?['a','b'].filter(r=>!prefs(r)):(prefs(f)?[]:[f]);
+  $('#nxQuiz').hset=needQuiz.length?`<div class="quizcard"><span style="flex:1 1 220px"><b>${needQuiz.includes(me)?'Tell us what you like':'Ask '+esc(name(needQuiz[0]))+' what they like'}</b><br>A one-minute quiz about genres and moods makes these picks much better.</span><button class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="quiz" data-k="${needQuiz.includes(me)?me:needQuiz[0]}">${needQuiz.includes(me)?'Take the quiz':'Fill it in for them'}</button></div>`:'';
+  $('#nxMood').hset=[['','Anything'],...MOODS.map(m=>[m,m[0].toUpperCase()+m.slice(1)])].map(([k,l])=>`<button class="chip ${nx.mood==k?'on':''}" data-act="nxmood" data-k="${k}">${esc(l)}</button>`).join('')+`<button class="chip ${nx.top?'on':''}" data-act="nxtop">★ 4+ rated</button>`;
+  const ps=picks();
+  $('#nxPicks').hset=ps.slice(0,3).map(({id,b,why})=>`<div class="pk">${spine(b)}<div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}</div>${b.rating?`<div style="margin-top:4px">${rStars(b)}</div>`:''}
+    <div class="why">${[...why,...moodsOf(b).slice(0,2)].slice(0,3).map(w=>`<span>${esc(w)}</span>`).join('')}</div>
+    <div class="acts"><button class="pri" data-act="nxstart" data-id="${esc(id)}">${f=='both'?'Start together':'Start reading'}</button><button class="ghost" data-act="nxsnooze" data-id="${esc(id)}">Not now</button></div></div></div>`).join('')||`<div class="empty" style="grid-column:1/-1"><p>${nx.mood||nx.top?'No unread '+(nx.top?'4★+ ':'')+esc(nx.mood)+' books on your shelves. Try another filter, or get ideas to buy below.':'No unread books to pick from. Time to go shopping!'}</p></div>`;
+  // partner's favourites
+  if(f!=='both'){
+    const p=other(f);
+    const fav=ratingsBy(p).filter(j=>j.rating>=4&&j.bookId&&S.books.get(j.bookId)&&eligible(j.bookId,S.books.get(j.bookId),f)).sort((x,y)=>y.rating-x.rating||String(y.finishedOn).localeCompare(String(x.finishedOn))).slice(0,10);
+    $('#nxPartner').hset=fav.length?`<h3 class="nxh">${esc(name(p))}’s favourites ${f==me?'you haven’t':esc(name(f))+' hasn’t'} read</h3><div class="strip">${fav.map(j=>{const b=S.books.get(j.bookId);return `<div>${spine(b,150)}<b>${esc(b.title)}</b><span class="stars" title="${esc(name(p))}’s rating">${'★'.repeat(j.rating)}</span>${j.quote||j.note?`<div class="muted" style="font-size:13px;margin-top:2px">“${esc((j.quote||j.note).slice(0,70))}${(j.quote||j.note).length>70?'…':''}”</div>`:''}<button style="margin-top:6px;min-height:36px" data-act="nxstart" data-id="${esc(j.bookId)}">Start reading</button></div>`}).join('')}</div>`:'';
+  }else $('#nxPartner').hset='';
+  // random draw
+  $('#pkLen').hset=[['any','Any length'],['short','Short'],['mid','Medium'],['long','Long']].map(([k,l])=>`<button class="chip ${nx.len==k?'on':''}" style="background:transparent;color:#fbf3f8;border-color:${nx.len==k?'#fbf3f8':'#7a4f74'}" data-act="nxlen" data-k="${k}">${l}</button>`).join('');
+  const n=drawPool().length;$('#pkCount').textContent=n+' unread book'+(n==1?'':'s')+(nx.mood?' that feel '+nx.mood:'')+' in the hat';
+  if(!$('#shelfrow').children.length)drawRow();
+  renderBuy();
+}
+function drawPool(){return picks().filter(({b})=>{const p=b.pages||0;return nx.len=='any'||(nx.len=='short'&&p&&p<250)||(nx.len=='mid'&&p>=250&&p<=450)||(nx.len=='long'&&p>450)})}
+function drawRow(){
+  const hs=[150,170,130,180,160,140,175,155,165,135,185,150,145,170];
+  $('#shelfrow').innerHTML=hs.map((h,i)=>`<div style="height:${h}px;background:${PAL[i%PAL.length]}"></div>`).join('');
+}
+function draw(){
+  const p=drawPool();
+  if(!p.length){toast('Nothing in the hat. Try another length or mood.');return}
+  const kids=[...$('#shelfrow').children];let i=0;
+  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const tick=setInterval(()=>{kids.forEach(k=>k.classList.remove('up'));kids[Math.floor(Math.random()*kids.length)].classList.add('up');if(++i>(still?0:7)){clearInterval(tick);show()}},140);
+  function show(){
+    const {id,b}=p[Math.floor(Math.random()*p.length)];
+    open(`<form><h2>The hat says…</h2><div style="display:flex;gap:16px;align-items:center;margin-top:10px">${spine(b,110)}<div><h3 style="font-size:24px">${esc(b.title)}</h3><div class="muted">${esc(b.author)}${b.pages?' · '+b.pages+' pages':''}</div></div></div><div class="dacts"><button type="button" data-act="draw">Draw again</button><button type="button" class="pri" data-act="nxstart" data-id="${esc(id)}">${nxFor()=='both'?'Start together':'Start reading'}</button></div></form>`);
+  }
+}
+function startPick(id){
+  const f=nxFor();
+  if(f=='both'){for(const r of ['a','b'])put('current/'+r,{bookId:id,page:null,startedAt:Date.now(),updatedAt:Date.now()});close();location.hash='#now';toast('You’re both reading “'+S.books.get(id).title+'”')}
+  else startReading(f,id);
+}
+function snooze(id){
+  const f=nxFor();for(const r of (f=='both'?['a','b']:[f])){const P={...(prefs(r)||{})};P.snoozed={...(P.snoozed||{}),[id]:Date.now()+30*864e5};put('meta/prefs_'+r,P)}
+  toast('Hidden from picks for a month');
+}
+// The taste quiz
+function quiz(r){
+  const P=prefs(r)||{};const own=[...new Set([...S.books.values()].flatMap(b=>b.tags||[]).map(gkey))];
+  const gs=[...new Set([...GENRES,...own])];
+  const box=(nm,list,sel)=>`<div class="qchips">${list.map(x=>`<label><input type="checkbox" name="${nm}" value="${esc(x)}" ${(sel||[]).map(gkey).includes(gkey(x))?'checked':''}>${esc(x[0].toUpperCase()+x.slice(1))}</label>`).join('')}</div>`;
+  open(`<form><h2>${r==me?'What do you like to read?':'What does '+esc(name(r))+' like to read?'}</h2><p class="muted" style="margin-top:0">Tap as many as you like. You can change these any time in Settings.</p>
+    <label>Genres ${r==me?'you love':'they love'}</label>${box('genres',gs,P.genres)}
+    <label>Any ${r==me?'you’d':'they’d'} rather avoid?</label>${box('avoid',gs,P.avoid)}
+    <label>Moods ${r==me?'you':'they'} usually go for</label>${box('moods',MOODS,P.moods)}
+    <label>Book length</label><div class="qchips">${[['any','No preference'],['short','Shorter books'],['long','Big, long reads']].map(([k,l])=>`<label><input type="radio" name="length" value="${k}" ${(P.length||'any')==k?'checked':''}>${l}</label>`).join('')}</div>
+    <label for="qf">Favourite books or authors</label><textarea id="qf" name="fav" rows="2" placeholder="Optional, e.g. Hilary Mantel, The Shining">${esc(P.favourites||'')}</textarea>
+    <div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+    put('meta/prefs_'+r,{...P,genres:f.getAll('genres'),avoid:f.getAll('avoid'),moods:f.getAll('moods'),length:f.get('length')||'any',favourites:String(f.get('fav')||'').trim().slice(0,400),at:Date.now()});
+    close();toast('Thanks! Picks are tuned to '+(r==me?'you':name(r))+' now.');
+  });
+}
+// Books to buy, suggested by the AI that's switched on
+let buying=false;
+function renderBuy(){
+  const f=nxFor();if(f=='both'){$('#nxBuy').hset='';return}
+  const cache=S.meta['suggest_'+f],P=prefs(f)||{},nope=new Set((P.notForMe||[]).map(norm));
+  const list=(cache?.books||[]).filter(x=>!nope.has(norm(x.title))&&!wishFor(x)&&!likelySame(x.title,x.author));
+  $('#nxBuy').hset=`<h3 class="nxh">Books ${f==me?'you':esc(name(f))} might love, not on your shelves yet</h3>
+    ${list.length?`<div class="rows">${list.map((x,i)=>`<div class="row" style="cursor:default">${thumb(x)}<span><b>${esc(x.title)}</b><span class="a">${x.rating?rStars(x)+' · ':''}${esc(x.author)}${x.pages?' · '+x.pages+' pp':''}</span><span class="a" style="display:block;font-style:italic">${esc(x.why||'')}${x.verified?'':' (couldn’t confirm this book in the catalogues, so check it before buying)'}</span></span><span class="acts" style="margin:0;flex-wrap:nowrap"><button data-act="nxwish" data-k="${i}">Wishlist</button><button class="ghost" data-act="nxnope" data-k="${i}" aria-label="Not for me">✕</button></span></div>`).join('')}</div>`:''}
+    <div class="acts"><button ${buying?'disabled':''} data-act="nxbuy">${buying?'Thinking…':list.length?'Suggest different books':'Suggest books to buy'}</button>${CFG.identify?'':'<span class="muted" style="align-self:center;font-size:14px">Needs an AI integration switched on in Settings.</span>'}</div>`;
+  $('#nxBuy')._list=list;
+}
+async function suggestBuy(){
+  const f=nxFor();if(f=='both'||buying)return;buying=true;renderBuy();
+  try{
+    const P=prefs(f)||{},mine=ratingsBy(f);
+    const avoid=[...[...S.books.values()].map(b=>b.title),...[...S.wish.values()].map(w=>w.title),...(P.notForMe||[]),...[...S.journal.values()].filter(j=>j.reader==f).map(j=>j.title),...(S.meta['suggest_'+f]?.books||[]).map(x=>x.title)];
+    const r=await fetch('/api/suggest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prefs:P,focus:nx.mood,avoid,loved:mine.filter(j=>j.rating>=4).sort((x,y)=>y.rating-x.rating).map(j=>({title:j.title,author:j.author,rating:j.rating})),disliked:[...S.journal.values()].filter(j=>j.reader==f&&(j.status=='dnf'||(j.rating&&j.rating<=2))).map(j=>({title:j.title}))})});
+    const d=await r.json();if(!r.ok)throw new Error(d.error||'No suggestions');
+    put('meta/suggest_'+f,{at:Date.now(),books:d.books||[]});
+  }catch(e){toast(e.message||'Couldn’t get suggestions just now')}
+  buying=false;renderBuy();
+}
+
+/* ---- journal ---- */
+let jYear=String(new Date().getFullYear());
+function renderJournal(){
+  const all=[...S.journal.entries()];
+  const years=[...new Set([String(new Date().getFullYear()),...all.map(([,j])=>String(j.finishedOn||'').slice(0,4)).filter(Boolean)])].sort().reverse();
+  $('#jYear').hset=[...years,'all'].map(y=>`<button class="chip ${jYear==y?'on':''}" data-act="jy" data-k="${y}">${y=='all'?'All years':y}</button>`).join('');
+  const es=all.filter(([,j])=>jYear=='all'||String(j.finishedOn||'').startsWith(jYear)).sort((x,y)=>String(y[1].finishedOn).localeCompare(String(x[1].finishedOn))||(y[1].createdAt||0)-(x[1].createdAt||0));
+  const fin=es.filter(([,j])=>j.status!=='dnf');
+  const pages=r=>fin.filter(([,j])=>j.reader==r).reduce((s,[,j])=>s+jPages(j),0);
+  $('#jStats').hset=['a','b'].map(r=>`<div><b>${fin.filter(([,j])=>j.reader==r).length}</b><span class="muted">finished by ${esc(name(r))}${pages(r)?' · '+pages(r).toLocaleString()+' pages':''}</span></div>`).join('');
+  renderOur();
+  $('#entries').hset=es.map(([id,j])=>`<div class="entry"><div class="d">${esc(fmtD(j.finishedOn))}<br><span class="mk on" style="display:inline-grid;margin-top:6px">${esc(init(j.reader))}</span></div><div><h3>${esc(j.title)}</h3><div class="muted">${esc(j.author)} · ${j.status=='dnf'?`<span class="dnf">Didn’t finish${j.page?' · stopped at p.'+j.page:''}</span> ${esc(name(j.reader))}`:'finished by '+esc(name(j.reader))} ${j.rating?`<span class="stars">${'★'.repeat(j.rating)}</span>`:''}</div>${j.note?`<p style="margin:8px 0 0;white-space:pre-wrap">${esc(j.note)}</p>`:''}${j.quote?`<blockquote>${esc(j.quote)}</blockquote>`:''}${j.bookId&&notesOn(j.bookId).length?`<button class="ghost" style="padding:0;min-height:36px;margin-right:14px" data-act="notes" data-id="${esc(j.bookId)}">Notes (${notesOn(j.bookId).length})</button>`:''}<button class="ghost" style="padding:0;min-height:36px" data-act="jedit" data-id="${esc(id)}">Edit</button></div></div>`).join('')||'<div class="empty"><p>No finished books logged yet. Tap “Finished it” on Now reading, or log one from before.</p></div>';
+}
+const jPages=j=>(S.books.get(j.bookId)||{}).pages||j.pages||0;
+/* ---- our year: goals and couple stats ---- */
+function renderOur(){
+  const Y=jYear=='all'?String(new Date().getFullYear()):jYear;
+  const fin=[...S.journal.values()].filter(j=>j.status!=='dnf'&&String(j.finishedOn||'').startsWith(Y));
+  const by=r=>fin.filter(j=>j.reader==r);
+  const G=(S.meta.goals||{})[Y]||null;
+  const bar=(lab,n,g)=>`<div class="gbar"><span>${esc(lab)}</span><span class="t"><i style="width:${g?Math.min(100,n/g*100):0}%"></i></span><span>${n}${g?' of '+g:''}</span></div>`;
+  const ga=G?.a||0,gb=G?.b||0,na=by('a').length,nb=by('b').length;
+  const now=new Date(),dayOfYear=Y==String(now.getFullYear())?(now-new Date(now.getFullYear(),0,1))/864e5+1:365;
+  const pace=(n,g)=>g&&Y==String(now.getFullYear())?(n>=g*dayOfYear/365?'on track':(x=>x+(x==1?' book':' books')+' behind pace')(Math.ceil(g*dayOfYear/365-n))):'';
+  const goalHtml=G?`${bar(name('a'),na,ga)}${bar(name('b'),nb,gb)}${bar('Together',na+nb,ga+gb)}<p style="margin:8px 0 0;font-size:14px;opacity:.85">${[ga&&name('a')+' is '+pace(na,ga),gb&&name('b')+' is '+pace(nb,gb)].filter(Boolean).join(' · ')}</p>`:`<p style="margin:0 0 4px">Set a goal for ${Y}: how many books each of you wants to read, and you’ll see your combined total too.</p>`;
+  // side by side
+  const pages=r=>by(r).reduce((s,j)=>s+jPages(j),0);
+  const avg=r=>{const x=by(r).filter(j=>j.rating);return x.length?(x.reduce((s,j)=>s+j.rating,0)/x.length).toFixed(1)+'★':'–'};
+  const topG=r=>{const c={};for(const j of by(r))for(const t of (S.books.get(j.bookId)?.tags||[]))c[t]=(c[t]||0)+1;const t=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];return t?t[0]:'–'};
+  const longest=r=>{const x=by(r).filter(jPages).sort((a,b)=>jPages(b)-jPages(a))[0];return x?esc(x.title)+` <span class="muted">(${jPages(x)} pp)</span>`:'–'};
+  const dnfs=r=>[...S.journal.values()].filter(j=>j.status=='dnf'&&j.reader==r&&String(j.finishedOn||'').startsWith(Y)).length;
+  const rows=[['Books finished',r=>`<b>${by(r).length}</b>`],['Pages read',r=>`<b>${pages(r).toLocaleString()}</b>`],['Average rating',r=>`<b>${avg(r)}</b>`],['Favourite genre',r=>esc(topG(r))],['Longest book',longest],['Didn’t finish',r=>String(dnfs(r))]];
+  // together
+  const key=j=>j.bookId||('t:'+norm(j.title));
+  const ka=new Map(by('a').map(j=>[key(j),j])),kb=new Map(by('b').map(j=>[key(j),j]));
+  const both=[...ka.keys()].filter(k=>kb.has(k));
+  const rated=both.filter(k=>ka.get(k).rating&&kb.get(k).rating);
+  const agree=rated.filter(k=>Math.abs(ka.get(k).rating-kb.get(k).rating)<=1).length;
+  const split=rated.map(k=>[k,Math.abs(ka.get(k).rating-kb.get(k).rating)]).sort((x,y)=>y[1]-x[1])[0];
+  const sj=split&&split[1]>=2?ka.get(split[0]):null;
+  const pa=pages('a'),pb=pages('b');
+  const tiles=[[both.length,'books you’ve both read in '+Y],[rated.length?agree+' of '+rated.length:'–','times you agreed (within a star)'],[(pa+pb).toLocaleString(),'pages read together'],[pa===pb?'Neck and neck':(pa>pb?name('a'):name('b'))+' leads',pa===pb?'in the pages race':`the pages race by ${Math.abs(pa-pb).toLocaleString()}`]];
+  // months
+  const mc=r=>Array.from({length:12},(_,m)=>by(r).filter(j=>+String(j.finishedOn).slice(5,7)==m+1).length);
+  const ma=mc('a'),mb=mc('b'),mx=Math.max(1,...ma,...mb);
+  $('#jOur').hset=`<div class="our"><div class="tools" style="margin:0 0 6px"><h3 style="flex:1;margin:0">Our ${esc(Y)}</h3><button style="background:transparent;color:#fbf3f8;border-color:#7a4f74" data-act="goals" data-k="${esc(Y)}">${G?'Change goals':'Set goals'}</button></div>${goalHtml}</div>
+    <div class="tiles">${tiles.map(([n,l])=>`<div class="tile"><b>${esc(String(n))}</b><span class="muted">${esc(l)}</span></div>`).join('')}</div>
+    ${sj?`<p class="muted" style="margin:0 0 12px">Biggest disagreement: <b>${esc(sj.title)}</b>, ${esc(name('a'))} ${ka.get(split[0]).rating}★ vs ${esc(name('b'))} ${kb.get(split[0]).rating}★.</p>`:''}
+    <table class="vs"><thead><tr><th></th><th>${esc(name('a'))}</th><th>${esc(name('b'))}</th></tr></thead><tbody>${rows.map(([l,f])=>`<tr><th>${esc(l)}</th><td>${f('a')}</td><td>${f('b')}</td></tr>`).join('')}</tbody></table>
+    <div class="months">${ma.map((n,i)=>`<div title="${n} and ${mb[i]}"><i style="height:${n/mx*100}%;background:var(--plum)"></i><i style="height:${mb[i]/mx*100}%;background:var(--sun)"></i></div>`).join('')}</div>
+    <div class="mlab">${['J','F','M','A','M','J','J','A','S','O','N','D'].map(x=>`<span>${x}</span>`).join('')}</div>
+    <div class="key"><span style="--c:var(--plum)">${esc(name('a'))}</span><span style="--c:var(--sun)">${esc(name('b'))}</span><span class="muted" style="--c:transparent">Books finished each month</span></div>`;
+}
+function goalsForm(Y){
+  const G=(S.meta.goals||{})[Y]||{};
+  open(`<form><h2>Reading goals for ${esc(Y)}</h2><p class="muted" style="margin-top:0">How many books would each of you like to finish this year? Leave one blank to skip it.</p><div class="g2"><div><label for="ga">${esc(name('a'))}</label><input id="ga" name="a" type="number" min="1" inputmode="numeric" value="${esc(G.a||'')}"></div><div><label for="gb">${esc(name('b'))}</label><input id="gb" name="b" type="number" min="1" inputmode="numeric" value="${esc(G.b||'')}"></div></div><div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+    const all={...(S.meta.goals||{})};all[Y]={a:parseInt(f.get('a'))||0,b:parseInt(f.get('b'))||0};put('meta/goals',all);close();
+  });
+}
+/* ---- did not finish ---- */
+function dnfForm(r){
+  const c=S.current[r],b=c&&S.books.get(c.bookId);if(!b)return;
+  open(`<form><h2>Stopped reading ${esc(b.title)}?</h2><p class="muted" style="margin-top:0">It goes in the journal as “didn’t finish”, and won’t be suggested to ${r==me?'you':esc(name(r))} again.</p><div class="g2"><div><label for="dp">Got to page</label><input id="dp" name="page" type="number" inputmode="numeric" min="1" value="${esc(c.page||'')}"></div><div><label for="dd">Stopped on</label><input id="dd" name="date" type="date" value="${today()}"></div></div><label for="dn">Why? (optional)</label><textarea id="dn" name="note" rows="2" placeholder="Not for me, too slow, wrong time…"></textarea><label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" name="later" style="width:22px;min-height:22px"> Might come back to it one day</label><div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+    const later=!!f.get('later');
+    put('journal/'+uid(),{bookId:c.bookId,title:b.title,author:b.author,reader:r,status:'dnf',page:parseInt(f.get('page'))||null,finishedOn:f.get('date')||today(),note:String(f.get('note')||'').trim(),rating:0,quote:'',createdAt:Date.now()});
+    put('books/'+c.bookId,{...b,dnf:{...(b.dnf||{}),[r]:!later,[r+'Later']:later}});
+    put('current/'+r,{bookId:null,page:null,updatedAt:Date.now()});close();toast('Logged as didn’t finish');
+  });
+}
+/* ---- page-pinned notes: unlock as the other reader reaches that page ---- */
+const notesOn=id=>[...S.note.entries()].filter(([,n])=>n.bookId==id);
+function unlockedFor(n,r){
+  if(n.by==r)return true;
+  const b=S.books.get(n.bookId);if(b&&isRead(b,r))return true;
+  const c=S.current[r];return !!(c&&c.bookId==n.bookId&&c.page&&c.page>=n.page);
+}
+const noteCount=id=>notesOn(id).filter(([,n])=>unlockedFor(n,me)).length;
+const newNotes=(id,r)=>notesOn(id).filter(([,n])=>n.by!==r&&unlockedFor(n,r)&&!(n.seen||{})[r]);
+function noteBadge(id){const n=newNotes(id,me);return n.length?`<button class="newnote" data-act="notes" data-id="${esc(id)}">✎ ${n.length==1?'New note':n.length+' new notes'} from ${esc(name(other(me)))}</button>`:''}
+function notesView(id){
+  const b=S.books.get(id);if(!b)return;
+  const all=notesOn(id).sort((x,y)=>x[1].page-y[1].page||(x[1].at||0)-(y[1].at||0));
+  const vis=all.filter(([,n])=>unlockedFor(n,me)),locked=all.length-vis.length;
+  const c=S.current[me],myPage=c&&c.bookId==id?c.page:'';
+  // mark the other reader's notes as seen
+  for(const [nid,n] of vis)if(n.by!==me&&!(n.seen||{})[me])put('note/'+nid,{...n,seen:{...(n.seen||{}),[me]:Date.now()}});
+  open(`<form><h2>Notes in ${esc(b.title)}</h2><p class="muted" style="margin-top:0">Pin a note to a page. ${esc(name(other(me)))} only sees it once they reach that page, so no spoilers.</p>
+    <div class="g2" style="grid-template-columns:7em minmax(0,1fr)"><div><label for="np">Page</label><input id="np" name="page" type="number" inputmode="numeric" min="1" required value="${esc(myPage||'')}"></div><div><label for="nt">Note</label><textarea id="nt" name="text" rows="2" required placeholder="That twist!"></textarea></div></div>
+    <div class="dacts" style="margin-top:8px"><button class="pri">Add note</button></div>
+    <div style="margin-top:12px">${vis.map(([nid,n])=>`<div class="note"><div class="pg">Page ${n.page} · ${esc(name(n.by))}${n.by==me?` · <button type="button" class="ghost" style="min-height:0;padding:0;font-size:13px" data-act="notedel" data-id="${esc(nid)}">delete</button>`:''}</div><div style="white-space:pre-wrap">${esc(n.text)}</div></div>`).join('')||'<p class="muted">No notes yet.</p>'}
+    ${locked?`<p class="muted">🔒 ${locked} more note${locked==1?'':'s'} from ${esc(name(other(me)))} further on. They unlock as you read.</p>`:''}</div>
+    <div class="dacts"><button type="button" data-act="close">Done</button></div></form>`,f=>{
+    const text=String(f.get('text')||'').trim(),page=parseInt(f.get('page'));if(!text||!page)return;
+    put('note/'+uid(),{bookId:id,by:me,page,text:text.slice(0,2000),at:Date.now(),seen:{}});notesView(id);
+  });
+}
+const fmtD=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})};
+
+/* ---- kindle canvas ---- */
+function wrapText(c,t,x,y,maxW,lh,maxL){
+  const words=String(t).split(/\s+/);let line='',lines=[];
+  for(const w of words){const tst=line?line+' '+w:w;if(c.measureText(tst).width>maxW&&line){lines.push(line);line=w}else line=tst}
+  if(line)lines.push(line);
+  if(lines.length>maxL){lines=lines.slice(0,maxL);let l=lines[maxL-1];while(c.measureText(l+'…').width>maxW&&l.length)l=l.slice(0,-1);lines[maxL-1]=l+'…'}
+  lines.forEach((l,i)=>c.fillText(l,x,y+i*lh));return lines.length;
+}
+const kdev=document.createElement('canvas');kdev.width=600;kdev.height=800;
+const SERIF='"Young Serif", Georgia, serif',SANS='Figtree, Arial, sans-serif';
+function kCover(c,b,x,y,bw,bh){
+  const ci=coverImg(b);
+  if(ci){const r=Math.max(bw/ci.naturalWidth,bh/ci.naturalHeight),sw=bw/r,sh=bh/r;c.drawImage(ci,(ci.naturalWidth-sw)/2,(ci.naturalHeight-sh)/2,sw,sh,x,y,bw,bh);c.strokeStyle='#000';c.lineWidth=1;c.strokeRect(x+.5,y+.5,bw-1,bh-1)}
+  else{c.fillStyle='#333';c.fillRect(x,y,bw,bh);c.fillStyle='#000';c.fillRect(x,y,Math.round(bw*.1),bh);c.fillStyle='#fff';c.font=Math.round(bw/8)+'px '+SERIF;wrapText(c,b.title,x+bw*.18,y+bh*.17,bw*.72,Math.round(bw/5.5),6)}
+}
+function kProgress(c,b,cur,x,y,w,big,r){
+  const nn=r&&cur.bookId?newNotes(cur.bookId,r):[];const last=(txt,yy)=>{if(nn.length){c.fillStyle='#000';c.font='700 18px '+SANS;c.fillText('✎ '+(nn.length==1?'New note':nn.length+' new notes')+' from '+name(other(r))+' at p.'+nn[0][1].page,x,yy)}else{c.fillStyle='#555';c.font='18px '+SANS;c.fillText(txt,x,yy)}};
+  if(cur.page){
+    c.fillStyle='#000';c.font=`700 ${big?26:24}px `+SANS;c.fillText('Page '+cur.page+(b.pages?' of '+b.pages:''),x,y);
+    if(b.pages){const p=Math.min(1,cur.page/b.pages);c.strokeStyle='#000';c.lineWidth=2;c.strokeRect(x,y+16,w,20);c.fillRect(x,y+16,w*p,20);c.font='600 18px '+SANS;c.textAlign='right';c.fillText(Math.round(p*100)+'%',x+w,y);c.textAlign='left'}
+    last('Updated '+dshort(cur.updatedAt),y+(b.pages?62:32));
+  }else{c.fillStyle='#000';c.font=`italic ${big?24:22}px `+SERIF;c.fillText('Bookmark’s in the book',x,y);if(cur.startedAt||nn.length)last('Started '+dshort(cur.startedAt),y+32)}
+}
+function kFooter(c,W,H){
+  c.fillStyle='#000';c.fillRect(0,H-48,W,48);c.fillStyle='#fff';c.font='600 17px '+SANS;
+  const y=String(new Date().getFullYear()),fin=r=>[...S.journal.values()].filter(j=>j.status!=='dnf'&&(!r||j.reader==r)&&String(j.finishedOn||'').startsWith(y)).length;
+  const G=(S.meta.goals||{})[y];
+  c.fillText(G&&(G.a||G.b)?`${y} goals: ${name('a')} ${fin('a')}${G.a?'/'+G.a:''} · ${name('b')} ${fin('b')}${G.b?'/'+G.b:''} · together ${fin('a')+fin('b')}${G.a&&G.b?'/'+(G.a+G.b):''}`:S.books.size.toLocaleString()+' books on our shelves · '+fin()+' finished in '+y,28,H-18);
+}
+function kNote(c,r,x,y){const cur=S.current[r];if(!cur||!cur.bookId)return;const n=newNotes(cur.bookId,r);if(!n.length)return;c.fillStyle='#000';c.font='600 18px '+SANS;c.fillText('✎ '+(n.length==1?'New note':n.length+' new notes')+' from '+name(other(r))+' at p.'+n[0][1].page,x,y)}
+function drawUpright(c){
+  const W=600,H=800;
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#000';c.fillRect(0,0,W,96);
+  c.fillStyle='#fff';c.font='40px '+SERIF;c.textBaseline='alphabetic';c.fillText('Now reading',32,62);
+  c.font='600 18px '+SANS;c.textAlign='right';c.fillText(S.names.lib||'Our shelves',W-32,60);c.textAlign='left';
+  ['a','b'].forEach((r,i)=>{
+    const y0=120+i*318;const cur=S.current[r],b=cur&&cur.bookId&&S.books.get(cur.bookId);
+    if(i==1){c.fillStyle='#000';c.fillRect(32,y0-14,W-64,2)}
+    c.fillStyle='#000';c.font='700 22px '+SANS;c.fillText(name(r).toUpperCase(),32,y0+26);
+    if(!b){c.font='34px '+SERIF;c.fillStyle='#555';c.fillText('Between books',32,y0+90);c.font='20px '+SANS;c.fillText('Choosing the next one.',32,y0+124);return}
+    kCover(c,b,32,y0+48,96,140);
+    c.fillStyle='#000';c.font='32px '+SERIF;const n=wrapText(c,b.title,152,y0+80,W-184,38,3);
+    c.font='20px '+SANS;c.fillStyle='#444';wrapText(c,b.author,152,y0+80+n*38,W-184,24,1);
+    kProgress(c,b,cur,32,y0+222,W-64,true,r);
+  });
+  kFooter(c,W,H);
+}
+function drawSideways(c){
+  // 800 × 600: the two of you side by side, like two books face-out on a shelf
+  const W=800,H=600,col=W/2,pad=28;
+  c.fillStyle='#fff';c.fillRect(0,0,W,H);
+  c.fillStyle='#000';c.fillRect(0,0,W,76);
+  c.fillStyle='#fff';c.font='36px '+SERIF;c.textBaseline='alphabetic';c.fillText('Now reading',pad,52);
+  c.font='600 18px '+SANS;c.textAlign='right';c.fillText(S.names.lib||'Our shelves',W-pad,50);c.textAlign='left';
+  c.fillStyle='#000';c.fillRect(col-1,100,2,H-48-124);
+  ['a','b'].forEach((r,i)=>{
+    const x0=i*col+pad,w=col-pad*2;const cur=S.current[r],b=cur&&cur.bookId&&S.books.get(cur.bookId);
+    c.fillStyle='#000';c.font='700 20px '+SANS;c.fillText(name(r).toUpperCase(),x0,118);
+    if(!b){c.font='32px '+SERIF;c.fillStyle='#555';c.fillText('Between books',x0,200);c.font='19px '+SANS;c.fillText('Choosing the next one.',x0,234);return}
+    const cw=146,ch=214;kCover(c,b,x0,136,cw,ch);
+    const tx=x0+cw+18,tw=w-cw-18;
+    c.fillStyle='#000';c.font='26px '+SERIF;const n=wrapText(c,b.title,tx,164,tw,31,5);
+    c.font='18px '+SANS;c.fillStyle='#444';wrapText(c,b.author,tx,164+n*31+4,tw,22,2);
+    kProgress(c,b,cur,x0,402,w,false,r);
+  });
+  kFooter(c,W,H);
+}
+function drawKindle(){
+  const side=(S.display||{}).layout=='side',pv=$('#kc');
+  if(pv.width!==(side?800:600)){pv.width=side?800:600;pv.height=side?600:800}
+  pv.closest('.kindle')?.classList.toggle('side',side);
+  const c=pv.getContext('2d');c.setTransform(1,0,0,1,0,0);
+  side?drawSideways(c):drawUpright(c);
+  // quantise to 16 grey levels like the e-ink panel
+  const im=c.getImageData(0,0,pv.width,pv.height),d=im.data;for(let k=0;k<d.length;k+=4){const g=Math.round((d[k]*.299+d[k+1]*.587+d[k+2]*.114)/17)*17;d[k]=d[k+1]=d[k+2]=g;d[k+3]=255}c.putImageData(im,0,0);
+  // the Kindle's screen is always 600 × 800, so turn the sideways picture to match how it stands
+  const k=kdev.getContext('2d');k.setTransform(1,0,0,1,0,0);k.fillStyle='#fff';k.fillRect(0,0,600,800);
+  if(side){if((S.display.turn||'left')=='left'){k.translate(600,0);k.rotate(Math.PI/2)}else{k.translate(0,800);k.rotate(-Math.PI/2)}}
+  k.drawImage(pv,0,0);k.setTransform(1,0,0,1,0,0);
+}
+/* 8-bit greyscale PNG encoder */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=b=>{let c=0xffffffff;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
+async function greyPng(){
+  const W=600,H=800,d=kdev.getContext('2d').getImageData(0,0,W,H).data;
+  const raw=new Uint8Array((W+1)*H);for(let y=0;y<H;y++){raw[y*(W+1)]=0;for(let x=0;x<W;x++)raw[y*(W+1)+1+x]=d[(y*W+x)*4]}
+  let z;
+  if(window.CompressionStream){z=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())}
+  else return await new Promise(r=>kdev.toBlob(r,'image/png'));
+  const chunk=(type,data)=>{const o=new Uint8Array(12+data.length),dv=new DataView(o.buffer);dv.setUint32(0,data.length);for(let i=0;i<4;i++)o[4+i]=type.charCodeAt(i);o.set(data,8);dv.setUint32(8+data.length,crc(o.subarray(4,8+data.length)));return o};
+  const ih=new Uint8Array(13),dv=new DataView(ih.buffer);dv.setUint32(0,W);dv.setUint32(4,H);ih[8]=8;ih[9]=0;
+  return new Blob([new Uint8Array([137,80,78,71,13,10,26,10]),chunk('IHDR',ih),chunk('IDAT',z),chunk('IEND',new Uint8Array(0))],{type:'image/png'});
+}
+
+/* ---- dialogs ---- */
+const ov=$('#ov'),dlg=$('#dlg');
+function open(html,onSubmit){dlg.innerHTML=html;ov.classList.add('on');dlg._submit=onSubmit;const f=dlg.querySelector('input,select,textarea');if(f)setTimeout(()=>f.focus(),30)}
+function close(){ov.classList.remove('on');dlg.innerHTML=''}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'&&ov.classList.contains('on'))close()});
+dlg.addEventListener('submit',e=>{e.preventDefault();dlg._submit&&dlg._submit(new FormData(e.target),e.submitter)});
+const bookFields=(b={})=>`<label for="ft">Title</label><input id="ft" name="title" required value="${esc(b.title)}"><label for="fa">Author</label><input id="fa" name="author" value="${esc(b.author)}"><div class="g2"><div><label for="fp">Pages</label><input id="fp" name="pages" type="number" inputmode="numeric" min="1" value="${esc(b.pages||'')}"></div><div><label for="fg">Tags</label><input id="fg" name="tags" placeholder="e.g. fantasy, Christmas" value="${esc((b.tags||[]).join(', '))}"></div></div>`;
+const readBoxes=(b={})=>`<label>Read by</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<label style="display:flex;gap:8px;align-items:center;margin:0;font-weight:500"><input type="checkbox" name="read_${r}" style="width:22px;min-height:22px" ${isRead(b,r)?'checked':''}> ${esc(name(r))}</label>`).join('')}</div>`;
+const parseBook=(f,old={})=>({...old,title:String(f.get('title')).trim(),author:String(f.get('author')||'').trim(),pages:parseInt(f.get('pages'))||null,tags:String(f.get('tags')||'').split(',').map(s=>s.trim()).filter(Boolean),readBy:{a:!!f.get('read_a'),b:!!f.get('read_b')},addedAt:old.addedAt||Date.now()});
+const dupOf=(t,a)=>[...S.books.entries()].find(([,b])=>norm(b.title)==norm(t)&&(!a||!b.author||norm(b.author)==norm(a)));
+
+const isbnBlock=(v='',m='')=>`<label for="fi">ISBN (from the back cover)</label><div style="display:flex;gap:8px"><input id="fi" name="isbn" inputmode="numeric" placeholder="978…" value="${esc(v)}"><button type="button" data-act="isbn">Look up</button></div><p class="muted" id="isbnMsg" style="margin:4px 0 0">${esc(m)}</p>`;
+function addBook(pre={}){
+  open(`<form><h2>Add a book</h2>${isbnBlock(pre.isbn||'',pre.msg||'')}${bookFields(pre)}${readBoxes()}<p class="muted" id="dupw"></p><div class="dacts"><button type="button" data-act="close">Cancel</button>${pre.fromScan?'<button data-next="1">Add, scan next</button>':''}<button class="pri">Add to shelves</button></div></form>`,(f,sub)=>{
+    const b=parseBook(f);if(f.get('isbn'))b.isbn=String(f.get('isbn')).replace(/[^0-9Xx]/g,'');const fm=dlg.querySelector('form');if(fm&&fm._rating)b.rating=fm._rating;const d=dupOf(b.title,b.author)||(b.isbn&&[...S.books.entries()].find(([,x])=>x.isbn==b.isbn));
+    if(d&&!dlg._ok){dlg._ok=1;$('#dupw').textContent='You already have “'+d[1].title+'” by '+(d[1].author||'unknown')+'. Tap Add again to add a second copy.';return}
+    dlg._ok=0;put('books/'+uid(),b);close();toast('Added “'+b.title+'”');
+    if(sub&&sub.dataset.next)scan();
+  });
+}
+function moodFields(b){
+  const has=Array.isArray(b.moods)&&b.moods.length,guess=!has?moodsOf(b):[];
+  return `<label>Moods</label><p class="muted" style="margin:-2px 0 6px;font-size:14px">${has?(b.moodsManual?'Set by you.':'Set automatically. Change them if they’re not right.'):guess.length?'Not tagged yet. For now these are guessed from its genre: '+esc(guess.join(', '))+'.':'Not tagged yet. They’re filled in automatically, or pick some.'}</p>
+  <div class="qchips">${MOODS.map(m=>`<label><input type="checkbox" name="moods" value="${m}" ${has&&b.moods.includes(m)?'checked':''}>${m[0].toUpperCase()+m.slice(1)}</label>`).join('')}</div>
+  <label for="fpace">Pace</label><select id="fpace" name="pace"><option value="">Not set</option>${['slow','medium','fast'].map(p=>`<option value="${p}" ${b.pace==p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select>`;
+}
+function editBook(id){
+  const b=S.books.get(id);if(!b)return;
+  open(`<form data-edit="${esc(id)}" data-old-isbn="${esc(b.isbn||'')}"><h2>Edit book</h2>${isbnBlock(b.isbn||'',b.isbn?'':'Got your own edition? Type its ISBN and tap Look up: its cover and page count replace the general ones.')}${b.rating&&b.rating.count?`<p style="margin:10px 0 0">${rStars(b)} <span class="muted" style="font-size:14px">average from ${esc(b.rating.count.toLocaleString())} readers on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${bookFields(b)}${moodFields(b)}${readBoxes(b)}<label>Cover</label><div class="acts" style="margin:0"><button type="button" data-act="coverphoto" data-id="${esc(id)}">${b.cover?'Retake cover photo':'Photograph the cover'}</button>${b.cover?`<button type="button" class="ghost" data-act="coverdel" data-id="${esc(id)}">Use the database cover</button>`:''}</div><label>Start reading</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<button type="button" data-act="startas" data-r="${r}" data-id="${esc(id)}">${esc(name(r))} is reading this</button>`).join('')}</div><div class="dacts"><button type="button" class="ghost l" data-act="del" data-id="${esc(id)}">Remove</button><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{const nb=parseBook(f,b);nb.isbn=String(f.get('isbn')||'').replace(/[^0-9Xx]/g,'');
+    if(nb.isbn!==(b.isbn||'')){for(const k of ['coverIsbn','coverOl','coverG','isbnGuess','enrich'])delete nb[k]}
+    const ms=f.getAll('moods'),pace=String(f.get('pace')||'');
+    if(JSON.stringify(ms)!==JSON.stringify((b.moods||[]).filter(m=>MOODS.includes(m)))||pace!==(b.pace||'')){nb.moods=ms;nb.pace=pace;nb.moodsManual=true}
+    put('books/'+id,nb);close()});
+}
+function startReading(r,id){
+  put('current/'+r,{bookId:id,page:null,startedAt:Date.now(),updatedAt:Date.now()});close();location.hash='#now';toast(name(r)+' is reading “'+S.books.get(id).title+'”');
+}
+function chooseBook(r){
+  const opts=[...S.books.entries()].filter(([,b])=>!isRead(b,r)).sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
+  open(`<form><h2>What is ${esc(name(r))} reading?</h2><input type="search" id="cq" placeholder="Search your unread books" aria-label="Search"><div class="cands" id="clist" style="margin-top:10px;max-height:50vh;overflow:auto"></div><div class="dacts"><button type="button" data-act="close">Cancel</button></div></form>`);
+  const draw=()=>{const q=norm($('#cq').value);$('#clist').innerHTML=opts.filter(([,b])=>!q||norm(b.title+' '+b.author).includes(q)).slice(0,80).map(([id,b])=>`<button type="button" class="row" data-act="startas" data-r="${r}" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author)}</span></span><span></span></button>`).join('')||'<p class="muted">No unread books found. Add it on the Shelves tab first.</p>'};
+  $('#cq').addEventListener('input',draw);draw();
+}
+function updatePage(r){
+  const c=S.current[r],b=S.books.get(c.bookId);
+  open(`<form><h2>${esc(name(r))}’s bookmark</h2><p class="muted">${esc(b.title)}</p><div class="g2"><div><label for="pg">Page I’m on</label><input id="pg" name="page" type="number" inputmode="numeric" min="1" value="${esc(c.page||'')}"></div><div><label for="pt">Total pages</label><input id="pt" name="pages" type="number" inputmode="numeric" min="1" value="${esc(b.pages||'')}"></div></div><div class="dacts"><button type="button" class="ghost l" data-act="clearpage" data-r="${r}">Bookmark’s in the book</button><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+    const p=parseInt(f.get('page'))||null,t=parseInt(f.get('pages'))||null;
+    if(t&&t!==b.pages)put('books/'+c.bookId,{...b,pages:t});
+    put('current/'+r,{...c,page:p,updatedAt:Date.now()});close();
+  });
+}
+let stars=0;
+function journalForm(title,j,onSave,extra=''){
+  stars=j.rating||0;
+  open(`<form><h2>${esc(title)}</h2>${extra}<div class="g2"><div><label for="jd">Finished on</label><input id="jd" name="date" type="date" value="${esc(j.finishedOn||today())}"></div><div><label>Rating</label><div class="starin" id="starin"></div></div></div><label for="jn">Thoughts</label><textarea id="jn" name="note" rows="3" placeholder="What did you make of it?">${esc(j.note||'')}</textarea><label for="jq">A line worth keeping</label><textarea id="jq" name="quote" rows="2" placeholder="Optional">${esc(j.quote||'')}</textarea><div class="dacts">${j._id?`<button type="button" class="ghost l" data-act="jdel" data-id="${esc(j._id)}">Delete</button>`:''}<button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,onSave);
+  drawStars();
+}
+function drawStars(){const el=$('#starin');if(el)el.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${n<=stars?'on':''}" data-act="star" data-n="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}
+function finish(r){
+  const c=S.current[r],b=S.books.get(c.bookId);
+  journalForm('Finished: '+b.title,{},f=>{
+    put('journal/'+uid(),{bookId:c.bookId,title:b.title,author:b.author,reader:r,finishedOn:f.get('date')||today(),rating:stars,note:String(f.get('note')||'').trim(),quote:String(f.get('quote')||'').trim(),createdAt:Date.now()});
+    put('books/'+c.bookId,{...b,readBy:{...(b.readBy||{}),[r]:true}});
+    put('current/'+r,{bookId:null,page:null,updatedAt:Date.now()});
+    close();toast('Logged in the journal');
+  });
+}
+function logPast(){
+  const opts=[...S.books.entries()].sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
+  journalForm('Log a finished book',{},f=>{
+    const id=f.get('book'),b=S.books.get(id),r=f.get('who');if(!b)return;
+    put('journal/'+uid(),{bookId:id,title:b.title,author:b.author,reader:r,finishedOn:f.get('date')||today(),rating:stars,note:String(f.get('note')||'').trim(),quote:String(f.get('quote')||'').trim(),createdAt:Date.now()});
+    put('books/'+id,{...b,readBy:{...(b.readBy||{}),[r]:true}});close();
+  },`<label for="jb">Book</label><select id="jb" name="book" required>${opts.map(([id,b])=>`<option value="${esc(id)}">${esc(b.title)}${b.author?' — '+esc(b.author):''}</option>`).join('')}</select><label for="jw">Who read it</label><select id="jw" name="who"><option value="a" ${me=='a'?'selected':''}>${esc(name('a'))}</option><option value="b" ${me=='b'?'selected':''}>${esc(name('b'))}</option></select>`);
+  if(!opts.length)$('#jb').outerHTML='<p class="muted">Add the book to your shelves first.</p>';
+}
+function editEntry(id){
+  const j=S.journal.get(id);
+  journalForm(j.title,{...j,_id:id},f=>{put('journal/'+id,{...j,finishedOn:f.get('date')||j.finishedOn,rating:stars,note:String(f.get('note')||'').trim(),quote:String(f.get('quote')||'').trim()});close()});
+}
+function askNames(){
+  open(`<form><h2>Whose shelves are these?</h2><p class="muted">Two readers share this library.</p><div class="g2"><div><label for="na">First reader</label><input id="na" name="a" required value="${esc(S.names.a)}"></div><div><label for="nb">Second reader</label><input id="nb" name="b" required value="${esc(S.names.b)}"></div></div>${AUTH.mode==='builtin'?'':`<div class="g2"><div><label for="ea">Their sign-in email</label><input id="ea" name="ea" type="email" value="${esc(S.names.email_a||'')}" ${S.names.email_a&&CFG.reader&&CFG.reader!=='a'?'readonly title="Only they can change this"':''}></div><div><label for="eb">Their sign-in email</label><input id="eb" name="eb" type="email" value="${esc(S.names.email_b||'')}" ${S.names.email_b&&CFG.reader&&CFG.reader!=='b'?'readonly title="Only they can change this"':''}></div></div><p class="muted" style="margin:4px 0 0;font-size:14px">The email each of you signs in with. This is how the app knows whose phone is whose, and it keeps gift ideas and notes private. Once set, only that person can change their own.</p>`}<label for="nl">Name of the library</label><input id="nl" name="lib" placeholder="Our shelves" value="${esc(S.names.lib||'')}"><div class="dacts"><button class="pri">Save</button></div></form>`,f=>{put('meta/readers',{a:String(f.get('a')).trim(),b:String(f.get('b')).trim(),email_a:String(f.get('ea')||'').trim(),email_b:String(f.get('eb')||'').trim(),lib:String(f.get('lib')||'').trim()});close();refreshCfg()});
+}
+function addList(){
+  open(`<form><h2>Add a list</h2><p class="muted">One book per line, as <b>Title — Author</b> or <b>Title, Author</b>. Books you already have are skipped.</p><textarea name="list" rows="10" placeholder="Piranesi — Susanna Clarke&#10;The Remains of the Day, Kazuo Ishiguro"></textarea>${readBoxes()}<div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Add books</button></div></form>`,f=>{
+    let n=0,s=0;const rb={a:!!f.get('read_a'),b:!!f.get('read_b')};
+    for(const line of String(f.get('list')).split('\n')){const l=line.trim();if(!l)continue;const m=l.split(/\s+[—–-]\s+|\s*,\s+(?=[^,]+$)|\s+by\s+/i);const t=m[0].trim(),a=(m[1]||'').trim();if(dupOf(t,a)){s++;continue}put('books/'+uid(),{title:t,author:a,pages:null,tags:[],readBy:rb,addedAt:Date.now()+n});n++}
+    close();toast(n+' added'+(s?', '+s+' already on the shelves':''));
+  });
+}
+/* photo → Claude identifies books */
+async function addPhoto(){
+  open(`<form><h2>Add from a photo</h2><p class="muted">Photograph one or more shelves, straight on and as close as you can while fitting them in. Spines cut off at the edge of the photo are skipped, and you choose which books to add.</p><input type="file" id="ph" accept="image/*"><div id="phout" style="margin-top:14px"></div><div class="dacts"><button type="button" data-act="close">Close</button></div></form>`);
+  $('#ph').addEventListener('change',async e=>{
+    const file=e.target.files[0];if(!file)return;const out=$('#phout');
+    out.innerHTML='<p>Reading the shelf…</p>';
+    try{
+      const img=await shrink(file);
+      const rq=await fetch('/api/identify',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({images:img})});
+      if(!rq.ok)throw new Error('identify '+rq.status);
+      const res=await rq.json();
+      const bks=(res&&res.books||[]).filter(b=>b&&b.title);
+      if(!bks.length){out.innerHTML='<p>No readable titles. Try a closer, brighter photo.</p>';return}
+      dlg._cands=bks;
+      const shelves=[...new Set(bks.map(b=>+b.shelf||1))].sort((x,y)=>x-y);
+      const row=(b,i)=>{const d=dupOf(b.title,b.author);const on=!d&&b.sure!==false;return `<label><input type="checkbox" name="c${i}" data-shelf="${+b.shelf||1}" ${on?'checked':''}><span><b>${esc(b.title)}</b><br><span class="muted">${esc(b.author||'')}${b.pages?' · '+esc(b.pages)+' pp':''}${d?' · already on the shelves':''}${!d&&b.sure===false?' · not sure about this one, check it':''}</span></span></label>`};
+      out.innerHTML=`<p class="muted" style="margin:0 0 8px">Found ${bks.length} book${bks.length==1?'':'s'}${res.skipped?`, and skipped about ${+res.skipped} spine${res.skipped==1?'':'s'} it couldn’t read properly`:''}. Unsure ones are unticked.</p>`+shelves.map(sh=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b>${shelves.length>1?'Shelf '+sh+(sh==shelves[0]?' (top)':''):'Books found'}</b>${shelves.length>1?`<button type="button" class="ghost" style="min-height:36px;padding:0 8px" data-act="shelfnone" data-shelf="${sh}">Untick this shelf</button>`:''}</div><div class="cands">${bks.map((b,i)=>(+b.shelf||1)==sh?row(b,i):'').join('')}</div>`).join('')+`${readBoxes()}<div class="dacts"><button type="button" class="pri" data-act="addcands">Add ticked books</button></div>`;
+    }catch(err){console.error(err);out.innerHTML=`<p>${'Couldn’t read that photo. Try again or add it by hand.'}</p>`}
+  });
+}
+async function shrink(file){
+  // Claude sees each image at about 1,500 pixels on its longest side. A big photo
+  // of several shelves is cut into up to 4 overlapping tiles so small spines keep their detail.
+  const bmp=await createImageBitmap(file),MAX=1568,OV=160;
+  const k=Math.min(1,(2*MAX-OV)/bmp.width,(2*MAX-OV)/bmp.height),W=bmp.width*k,H=bmp.height*k;
+  const cols=W>MAX?2:1,rows=H>MAX?2:1;
+  const tw=cols==1?W:Math.ceil((W+OV)/2),th=rows==1?H:Math.ceil((H+OV)/2);
+  const out=[];
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
+    const x=c?W-tw:0,y=r?H-th:0,s=Math.min(1,MAX/Math.max(tw,th));
+    const cv=document.createElement('canvas');cv.width=Math.round(tw*s);cv.height=Math.round(th*s);
+    cv.getContext('2d').drawImage(bmp,x/k,y/k,tw/k,th/k,0,0,cv.width,cv.height);
+    out.push(cv.toDataURL('image/jpeg',.85));
+  }
+  return out;
+}
+
+/* ---- barcode scanning: photo of the barcode → ISBN → book details ---- */
+let zx=null;
+function loadZx(){return zx||(zx=new Promise((ok,no)=>{if(window.ZXing)return ok();const sc=document.createElement('script');sc.src='/zxing.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)}))}
+const scanInput=Object.assign(document.createElement('input'),{type:'file',accept:'image/*'});
+scanInput.setAttribute('capture','environment');scanInput.hidden=true;document.body.appendChild(scanInput);
+let scanMode='add';
+function scan(mode='add'){scanMode=mode;loadZx().catch(()=>{});scanInput.value='';scanInput.click()}
+scanInput.addEventListener('change',async()=>{
+  const file=scanInput.files[0];if(!file)return;
+  toast('Reading the barcode…');
+  let code='';
+  try{code=await decodeBarcode(file)}catch(e){console.error(e)}
+  if(scanMode=='shop'){shopCheck(code,!code);return}
+  if(!code){addBook({msg:'Couldn’t read that barcode. Try a closer, sharper photo, or type the number under it.',fromScan:1});return}
+  addBook({isbn:code,msg:'Looking it up…',fromScan:1});
+  lookupInto(code,dlg.querySelector('form'));
+});
+async function decodeBarcode(file){
+  // The phone's own scanner where it exists (most Android phones), otherwise ZXing.
+  const bmp=await createImageBitmap(file);
+  if('BarcodeDetector' in window){try{const det=new BarcodeDetector({formats:['ean_13','upc_a','ean_8']});const r=await det.detect(bmp);const c=r.map(x=>x.rawValue).find(isIsbnish);if(c)return c}catch(e){}}
+  await loadZx();
+  const hints=new Map();hints.set(ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13,ZXing.BarcodeFormat.UPC_A,ZXing.BarcodeFormat.EAN_8]);hints.set(ZXing.DecodeHintType.TRY_HARDER,true);
+  const reader=new ZXing.MultiFormatReader();reader.setHints(hints);
+  for(const size of [1600,1000,2400]){
+    const s=Math.min(1,size/Math.max(bmp.width,bmp.height));const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);
+    const cx=cv.getContext('2d',{willReadFrequently:true});cx.drawImage(bmp,0,0,cv.width,cv.height);
+    for(const rot of [0,90]){
+      let c2=cv;if(rot){c2=document.createElement('canvas');c2.width=cv.height;c2.height=cv.width;const r2=c2.getContext('2d',{willReadFrequently:true});r2.translate(c2.width,0);r2.rotate(Math.PI/2);r2.drawImage(cv,0,0)}
+      const img=c2.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c2.width,c2.height);
+      const lum=new ZXing.RGBLuminanceSource(rgbaToLum(img.data),c2.width,c2.height);
+      try{const res=reader.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(lum)));const t=res.getText();if(isIsbnish(t))return t}catch(e){}
+    }
+  }
+  return '';
+}
+const isIsbnish=t=>/^97[89]\d{10}$/.test(t)||/^\d{12,13}$/.test(t);
+function rgbaToLum(d){const o=new Uint8ClampedArray(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++)o[j]=(d[i]*306+d[i+1]*601+d[i+2]*117)>>10;return o}
+async function lookupInto(isbn,form){
+  if(!form)return;const msg=form.querySelector('#isbnMsg');isbn=String(isbn||'').replace(/[^0-9Xx]/g,'');
+  if(!isbn){msg.textContent='Type the number under the barcode first.';return}
+  const have=form.dataset.edit?null:[...S.books.values()].find(b=>b.isbn==isbn);
+  if(have){msg.textContent='You already have this one: “'+have.title+'”.';}
+  else msg.textContent='Looking it up… brand-new books can take up to 20 seconds.';
+  try{
+    const r=await fetch('/api/isbn/'+encodeURIComponent(isbn));const d=await r.json();
+    if(!form.isConnected)return;
+    if(d.found){
+      const editing=form.dataset.edit,newEd=editing&&isbn!==(form.dataset.oldIsbn||'');let note='';
+      for(const [k,sel] of [['title','#ft'],['author','#fa'],['pages','#fp']]){const el=form.querySelector(sel);if(!el||!d[k])continue;
+        if(!el.value)el.value=d[k];
+        else if(k=='pages'&&newEd&&String(el.value)!==String(d.pages)){note=' Page count changed from '+el.value+' to '+d.pages+' for this edition.';el.value=d.pages}}
+      if(editing){msg.textContent='Found it.'+note+(newEd?' Save to use this edition’s cover.':'');return}
+      const fg=form.querySelector('#fg');if(fg&&!fg.value&&(d.genres||[]).length)fg.value=d.genres.join(', ');
+      if(d.rating)form._rating=d.rating;
+      const dup=dupOf(d.title,d.author);
+      msg.textContent=have||dup?'You already have “'+(have||dup[1]).title+'”. You can still add a second copy.':'Found it. Check the details, then save.';
+    }else if(!have){msg.textContent='No details found for ISBN '+isbn+'. Type the title and author in. You can photograph the cover afterwards by tapping the book on the Shelves tab.';const t=(d.tried||[]).find(x=>/^ai-web/.test(x));if(t){const sm=document.createElement('small');sm.style.display='block';sm.style.opacity='.7';sm.textContent='Web search: '+t.replace(/^ai-web:\s*/,'');msg.appendChild(sm)}}
+  }catch(e){if(form.isConnected)msg.textContent='Couldn’t look it up just now. Type the title and author in.'}
+}
+
+/* ---- wishlist and secret gift ideas ---- */
+let wF='all';
+const whoWants=w=>w.wantedBy=='both'?'Both of you':name(w.wantedBy||'a');
+const sameAs=(x,y)=>(x.isbn&&y.isbn&&x.isbn==y.isbn)||(norm(x.title)&&norm(x.title)==norm(y.title)&&(!x.author||!y.author||norm(x.author).split(' ').pop()==norm(y.author).split(' ').pop()));
+const wishFor=x=>[...S.wish.entries()].find(([,w])=>sameAs(w,x));
+const giftFor=x=>[...S.gift.entries()].find(([,g])=>g.by==me&&sameAs(g,x));
+function renderWish(){
+  if(!$('#wRows'))return;
+  $('#wChips').hset=[['all','Everyone'],['a',name('a')],['b',name('b')]].map(([k,l])=>`<button class="chip ${wF==k?'on':''}" data-act="wf" data-k="${k}">${esc(l)}</button>`).join('');
+  const ws=[...S.wish.entries()].filter(([,w])=>wF=='all'||w.wantedBy==wF||w.wantedBy=='both').sort((x,y)=>(y[1].addedAt||0)-(x[1].addedAt||0));
+  $('#wRows').hset=ws.map(([id,w])=>`<div class="row" style="cursor:default">${thumb(w)}<span><b>${esc(w.title)}</b><span class="a">${w.rating?rStars(w)+' · ':''}${esc(w.author||'')}${w.pages?' · '+w.pages+' pp':''} · wanted by ${esc(whoWants(w))}</span>${w.why?`<span class="a" style="display:block;font-style:italic">${esc(w.why)}</span>`:''}</span>
+    <span class="acts" style="margin:0;flex-wrap:nowrap"><button data-act="wbought" data-id="${esc(id)}" title="Move it to your shelves">Bought</button>${w.wantedBy!==me?`<button class="ghost" data-act="wgift" data-id="${esc(id)}" title="Copy to your secret gift ideas">Gift</button>`:''}<button class="ghost" data-act="wedit" data-id="${esc(id)}" aria-label="Edit">✎</button></span></div>`).join('')||'<p class="muted" style="padding:12px 0">Nothing on the wishlist yet.</p>';
+  const p=other(me);
+  $('#gHead').textContent='Secret gift ideas for '+name(p);
+  const private_=S.names['email_a']&&S.names['email_b'];
+  $('#gNote').textContent='Only you can see these. '+(private_?name(p)+'’s phone never receives them.':'Add both sign-in emails in Settings so they’re never even sent to '+name(p)+'’s phone.');
+  if(!CFG.reader){$('#gNote').textContent='Secret gift ideas switch on once both sign-in emails are set in Settings → Readers, so each phone knows whose it is.';$('#gRows').hset='';return}
+  const gs=[...S.gift.entries()].filter(([,g])=>g.by==me).sort((x,y)=>(x[1].bought?1:0)-(y[1].bought?1:0)||(y[1].addedAt||0)-(x[1].addedAt||0));
+  $('#gRows').hset=gs.map(([id,g])=>`<div class="row" style="cursor:default;${g.bought?'opacity:.6':''}">${thumb(g)}<span><b>${esc(g.title)}</b><span class="a">${esc(g.author||'')}${g.note?' · '+esc(g.note):''}${g.bought?' · bought':''}</span></span>
+    <span class="acts" style="margin:0;flex-wrap:nowrap"><button data-act="gbought" data-id="${esc(id)}">${g.bought?'Not bought':'Bought'}</button><button class="ghost" data-act="gdel" data-id="${esc(id)}" aria-label="Remove">✕</button></span></div>`).join('')||`<p class="muted" style="padding:8px 0">No gift ideas yet. Tap “Gift” on something ${esc(name(p))} wants, or scan one in a shop.</p>`;
+}
+function wishForm(kind,id,pre={}){
+  const w=id?(kind=='gift'?S.gift.get(id):S.wish.get(id)):pre;const p=other(me);
+  const who=w.wantedBy||me;
+  open(`<form><h2>${kind=='gift'?'Gift idea for '+esc(name(p)):id?'Edit wishlist book':'Add to the wishlist'}</h2>${isbnBlock(w.isbn||'',w.isbn?'':'Optional. Scan or type it to fill in the details and cover.')}${bookFields(w)}
+    ${kind=='wish'?`<label>Who wants it?</label><div class="chips">${[['a',name('a')],['b',name('b')],['both','Both of us']].map(([k,l])=>`<label class="chip ${who==k?'on':''}" style="display:inline-flex;align-items:center;gap:6px;margin:0"><input type="radio" name="who" value="${k}" ${who==k?'checked':''} style="width:auto;min-height:0"> ${esc(l)}</label>`).join('')}</div>`:`<label for="gn">Note to self</label><input id="gn" name="note" placeholder="e.g. hardback, birthday" value="${esc(w.note||'')}">`}
+    <div class="dacts">${id?`<button type="button" class="ghost l" data-act="${kind=='gift'?'gdel':'wdel'}" data-id="${esc(id)}">Remove</button>`:''}<button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+    const b=parseBook(f,w);const x={title:b.title,author:b.author,pages:b.pages,tags:b.tags,isbn:String(f.get('isbn')||'').replace(/[^0-9Xx]/g,''),coverOl:w.coverOl||'',why:w.why||'',addedAt:w.addedAt||Date.now()};
+    if(kind=='gift')put('gift/'+(id||uid()),{...x,by:me,for:p,note:String(f.get('note')||'').trim(),bought:!!w.bought});
+    else put('wish/'+(id||uid()),{...x,wantedBy:f.get('who')||me,addedBy:w.addedBy||me,source:w.source||'manual'});
+    close();toast(kind=='gift'?'Gift idea saved':'On the wishlist');
+  });
+}
+function wishToShelves(id){
+  const w=S.wish.get(id);if(!w)return;
+  put('books/'+uid(),{title:w.title,author:w.author||'',pages:w.pages||null,tags:w.tags||[],isbn:w.isbn||'',coverOl:w.coverOl||'',...(w.rating?{rating:w.rating}:{}),readBy:{a:false,b:false},addedAt:Date.now()});
+  put('wish/'+id,null);toast('“'+w.title+'” is on your shelves now');
+}
+
+/* ---- book shopping ---- */
+let shopHist=[];try{shopHist=JSON.parse(ls.get('shelf.shop')||'[]')}catch(e){shopHist=[]}
+const saveShop=()=>ls.set('shelf.shop',JSON.stringify(shopHist.slice(0,30)));
+const ownsIsbn=i=>[...S.books.entries()].find(([,b])=>[b.isbn,b.isbnGuess,b.coverIsbn].includes(i));
+const likelySame=(t,a)=>{const nt=norm(t);if(!nt)return null;return [...S.books.entries()].find(([,b])=>{const x=norm(b.title);return (x==nt||x.startsWith(nt+' ')||nt.startsWith(x+' '))&&(!a||!b.author||norm(b.author).split(' ').pop()==norm(a).split(' ').pop())})};
+$('#shopForm').addEventListener('submit',e=>{e.preventDefault();const q=$('#shopQ').value.trim();if(!q)return;const digits=q.replace(/[^0-9Xx]/g,'');
+  if(/^(\d{9}[\dXx]|\d{13})$/.test(digits))shopCheck(digits);else shopTitle(q)});
+function shopTitle(q){
+  const nq=norm(q),hits=[...S.books.entries()].filter(([,b])=>norm(b.title+' '+b.author).includes(nq)).slice(0,8);
+  $('#shopRes').innerHTML=hits.length?`<div class="verdict have" style="grid-template-columns:1fr"><div><h2>Yes, ${hits.length==1?'you have it':'you have '+hits.length+' matches'}</h2>${hits.map(([id,b])=>`<div style="margin-top:6px"><b>${esc(b.title)}</b> <span class="muted">${esc(b.author)}${readNote(id,b)}</span></div>`).join('')}</div></div>`
+    :`<div class="verdict new" style="grid-template-columns:1fr"><div><h2>Not on your shelves</h2><p style="margin:0">Nothing matches “${esc(q)}”. Scanning the barcode is more reliable for editions and spellings.</p></div></div>`;
+}
+function readNote(id,b){
+  const who=['a','b'].filter(r=>isRead(b,r)).map(name),now=['a','b'].filter(r=>S.current[r]&&S.current[r].bookId==id).map(name);
+  return (now.length?' · '+now.join(' & ')+' is reading it':'')+(who.length?' · read by '+who.join(' & '):' · not read yet');
+}
+async function shopCheck(code,failed){
+  const res=$('#shopRes');location.hash='#shop';
+  if(failed||!code){res.innerHTML=`<div class="verdict maybe" style="grid-template-columns:1fr"><div><h2>Couldn’t read that barcode</h2><p style="margin:0">Try again a little closer, or type the number under the barcode above.</p></div></div>`;return}
+  const isbn=String(code).replace(/[^0-9Xx]/g,'');
+  const key=isbn+'-'+Date.now();
+  const rec={key,isbn,at:Date.now(),verdict:'checking'};shopHist.unshift(rec);
+  const own=ownsIsbn(isbn);
+  if(own){Object.assign(rec,{verdict:'have',title:own[1].title,author:own[1].author,id:own[0]});saveShop();drawShop(rec);renderShop();return}
+  drawShop(rec);
+  try{
+    const r=await fetch('/api/isbn/'+encodeURIComponent(isbn));const d=await r.json();
+    if(d.found){Object.assign(rec,{title:d.title,author:d.author,pages:d.pages,genres:d.genres||[],rating:d.rating||null});const m=likelySame(d.title,d.author);rec.verdict=m?'maybe':'new';if(m)rec.id=m[0]}
+    else rec.verdict='new';
+  }catch(e){rec.verdict='new';rec.offline=1}
+  saveShop();if(shopHist[0]===rec)drawShop(rec);renderShop();
+}
+function drawShop(r){
+  const b=r.id&&S.books.get(r.id),cov=r.isbn?`<div class="book" style="background:${hue((r.title||'')+(r.author||''))}"><span>${esc(r.title||'')}</span><small>${esc(r.author||'')}</small><img src="/api/cover/${esc(r.isbn)}?v=2" alt="" onerror="this.remove()"></div>`:'';
+  let h='',p='',acts='';
+  const wm=r.title?wishFor(r):null,gm=r.title?giftFor(r):null,pt=other(me);
+  const flag=wm?`<p style="margin:10px 0 0;font-weight:700">★ On ${wm[1].wantedBy=='both'?'your joint':wm[1].wantedBy==me?'your':esc(name(wm[1].wantedBy))+'’s'} wishlist${wm[1].wantedBy!==me&&wm[1].wantedBy!=='both'?', so it would make a good present':''}</p>`:gm?`<p style="margin:10px 0 0;font-weight:700">🎁 On your secret gift ideas for ${esc(name(pt))}</p>`:'';
+  if(r.verdict=='checking'){h='Checking…';p='Not found by its barcode, so looking up the title to check for other editions.'}
+  else if(r.verdict=='have'){h='Yes, it’s at home';p=`<b>${esc(r.title)}</b> by ${esc(r.author||'unknown')}${b?esc(readNote(r.id,b)):''}`}
+  else if(r.verdict=='maybe'){h='You have this book';p=`A different edition: <b>${esc(b?b.title:r.title)}</b> by ${esc(b?b.author:r.author)}${b?esc(readNote(r.id,b)):''}. This barcode is for ${esc(r.title)}${r.pages?', '+r.pages+' pages':''}.`;acts=`<button data-act="shopadd" data-k="${esc(r.key)}">Bought it anyway, add it</button>`}
+  else {h='Not on your shelves';p=r.title?`<b>${esc(r.title)}</b> by ${esc(r.author||'unknown')}${r.pages?' · '+r.pages+' pages':''}${r.rating?`<br><span style="font-weight:700">★ ${esc(r.rating.avg.toFixed(1))}</span> from ${esc(r.rating.count.toLocaleString())} readers on ${r.rating.src=='hardcover'?'Hardcover':'Open Library'}`:''}`:(r.offline?'Couldn’t look up its details just now, but this barcode isn’t in your library.':'This barcode isn’t in your library, and its details couldn’t be found.');acts=`<button class="pri" data-act="shopadd" data-k="${esc(r.key)}">We bought it, add to shelves</button>${r.title&&!wm?`<button data-act="shopwish" data-k="${esc(r.key)}">Add to wishlist</button>`:''}${r.title&&!gm?`<button data-act="shopgift" data-k="${esc(r.key)}">Gift idea for ${esc(name(pt))}</button>`:''}`}
+  $('#shopRes').innerHTML=`<div class="verdict ${r.verdict=='checking'?'maybe':r.verdict}">${cov||'<span></span>'}<div><h2>${h}</h2><p style="margin:0">${p}</p>${flag}<div class="acts">${acts}<button data-act="shopscan">Scan another</button></div></div></div>`;
+}
+function renderShop(){
+  if(!$('#shopHist'))return;
+  const lab={have:'At home',maybe:'Other edition',new:'Not ours',checking:'…'};
+  $('#shopHist').hset=shopHist.length?`<div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:20px">Scanned recently</h3><button class="ghost" data-act="shopclear">Clear</button></div><div class="rows">${shopHist.slice(0,15).map(r=>`<div class="row" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(r.title||r.isbn)}</b><span class="a">${esc(r.author||'')}</span></span><span class="tag ${r.verdict=='have'?'have':r.verdict=='new'?'new':''}">${lab[r.verdict]||''}</span></div>`).join('')}</div>`:'';
+}
+
+/* ---- Goodreads import ---- */
+function parseCsv(t){
+  const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c=='"'){if(t[i+1]=='"'){f+='"';i++}else q=false}else f+=c}
+    else if(c=='"')q=true;else if(c==','){row.push(f);f=''}else if(c=='\n'||c=='\r'){if(c=='\r'&&t[i+1]=='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}
+  if(f||row.length){row.push(f);rows.push(row)}
+  const h=rows.shift()||[];return rows.filter(r=>r.length>1).map(r=>Object.fromEntries(h.map((k,i)=>[k.trim(),r[i]??''])));
+}
+const grDate=d=>{const m=String(d||'').match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);return m?`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`:''};
+const grIsbn=v=>String(v||'').replace(/[^0-9Xx]/g,'');
+const grTitle=t=>String(t||'').replace(/\s*\([^()]*#\s*[\d.]+\)\s*$/,'').trim();
+function grMatch(x){
+  return [...S.books.entries()].find(([,b])=>(x.isbn&&(b.isbn==x.isbn||b.isbnGuess==x.isbn))||(norm(b.title)==norm(x.title)&&(!b.author||!x.author||norm(b.author).split(' ').pop()==norm(x.author).split(' ').pop())));
+}
+document.addEventListener('change',async e=>{
+  const inp=e.target;if(!inp.dataset||!inp.dataset.gr||!inp.files[0])return;
+  const r=inp.dataset.gr;let rows=[];
+  try{rows=parseCsv(await inp.files[0].text())}catch(err){toast('Couldn’t read that file');return}
+  if(!rows.length||!('Exclusive Shelf' in rows[0])){toast('That doesn’t look like a Goodreads export');inp.value='';return}
+  const items=rows.map(x=>({id:String(x['Book Id']||'').replace(/\D/g,''),title:grTitle(x['Title']),author:String(x['Author']||'').trim(),isbn:grIsbn(x['ISBN13'])||grIsbn(x['ISBN']),pages:parseInt(x['Number of Pages'])||null,rating:parseInt(x['My Rating'])||0,review:String(x['My Review']||'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'').trim(),read:grDate(x['Date Read']),added:grDate(x['Date Added']),shelf:String(x['Exclusive Shelf']||'').trim(),owned:parseInt(x['Owned Copies'])||0})).filter(x=>x.id&&x.title);
+  for(const x of items)x.match=grMatch(x);
+  const read=items.filter(x=>x.shelf=='read'),cur=items.filter(x=>x.shelf=='currently-reading'),tbr=items.filter(x=>x.shelf=='to-read');
+  const ownNew=items.filter(x=>x.owned>0&&!x.match),tbrNew=tbr.filter(x=>!x.match&&!wishFor(x)),readOnShelf=read.filter(x=>x.match&&!isRead(x.match[1],r));
+  const pl=(n,one,many)=>n+' '+(n==1?one:many);
+  inp.value='';
+  open(`<form><h2>Import ${esc(name(r))}’s Goodreads</h2><p class="muted" style="margin-top:0">Found ${items.length} books: ${read.length} read, ${cur.length} currently reading, ${tbr.length} want to read. Nothing is duplicated if you import again.</p>
+    ${[['journal',`Add ${pl(read.length,'finished book','finished books')} to ${esc(name(r))}’s journal, with ratings and reviews`,read.length,1],['mark',`Mark ${pl(readOnShelf.length,'book','books')} on your shelves as read by ${esc(name(r))}`,readOnShelf.length,1],['owned',`Add ${pl(ownNew.length,'book','books')} marked “owned” on Goodreads to your shelves`,ownNew.length,1],['tbr',`Add ${pl(tbrNew.length,'“want to read” book','“want to read” books')} to the wishlist`,tbrNew.length,0]].filter(o=>o[2]).map(([k,l,n,on])=>`<label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:10px 0"><input type="checkbox" name="${k}" ${on?'checked':''} style="width:22px;min-height:22px;margin-top:2px"> ${l}</label>`).join('')}
+    <p class="muted" id="grMsg"></p><div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Import</button></div></form>`,async(f,sub)=>{
+    sub.disabled=true;const msg=$('#grMsg');msg.textContent='Importing…';
+    const out=[],now=Date.now(),newIds=new Map();
+    if(f.get('owned'))for(const x of ownNew){const id='gr-'+x.id;newIds.set(x.id,id);out.push({kind:'books',id,data:{title:x.title,author:x.author,pages:x.pages,isbn:x.isbn,tags:[],readBy:{a:false,b:false,[r]:x.shelf=='read'},addedAt:now}})}
+    if(f.get('journal'))for(const x of read){const bid=x.match?x.match[0]:newIds.get(x.id)||'';out.push({kind:'journal',id:`gr-${r}-${x.id}`,data:{bookId:bid,title:x.title,author:x.author,reader:r,finishedOn:x.read||x.added,rating:x.rating,note:x.review.slice(0,4000),quote:'',pages:x.pages,source:'goodreads',createdAt:now}})}
+    if(f.get('mark'))for(const x of readOnShelf){const [bid,b]=x.match;if(!isRead(b,r))out.push({kind:'books',id:bid,data:{...b,readBy:{...(b.readBy||{}),[r]:true}}})}
+    if(f.get('tbr'))for(const x of tbrNew)out.push({kind:'wish',id:`gr-${r}-${x.id}`,data:{title:x.title,author:x.author,pages:x.pages,isbn:x.isbn,tags:[],wantedBy:r,addedBy:r,source:'goodreads',addedAt:now}});
+    out.push({kind:'meta',id:'import_'+r,data:{at:now,journal:f.get('journal')?read.length:0}});
+    try{
+      for(let i=0;i<out.length;i+=150){const rq=await fetch('/api/bulk',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({items:out.slice(i,i+150)})});if(!rq.ok)throw new Error((await rq.json().catch(()=>({}))).error||'save failed');msg.textContent=`Imported ${Math.min(i+150,out.length)} of ${out.length}…`}
+      etag='';lastRaw='';await load();close();toast('Goodreads import done');
+    }catch(err){msg.textContent='Import stopped: '+err.message+'. Try again; nothing will be duplicated.';sub.disabled=false}
+  });
+});
+
+/* ---- AI integrations ---- */
+let AI=null,aiMsg={};
+async function loadAi(){try{const r=await fetch('/api/ai',{cache:'no-store'});if(r.ok){AI=await r.json();renderAi()}}catch(e){}}
+async function aiPut(path,method,body){
+  const r=await fetch('/api/ai'+path,{method,headers:{'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Couldn’t save');AI=d;
+  try{const c=await fetch('/api/config',{cache:'no-store'});if(c.ok){CFG=await c.json();$('#photoBtn').hidden=!CFG.identify}}catch(e){}
+  renderAi();
+}
+function renderAi(){
+  if(!AI||!$('#aiCards'))return;
+  const auto=$('#aiAuto');auto.setAttribute('aria-checked',String(!!AI.auto));
+  $('#aiCards').innerHTML=Object.entries(AI.providers).map(([p,x])=>{const on=AI.provider==p,msg=aiMsg[p]||'';
+    const src=x.hasKey?(x.keySource=='setup'?`Key added during setup, ending …${esc(x.keyEnd)}`:`Key saved, ending …${esc(x.keyEnd)}`):'No key yet';
+    return `<div class="ai ${on?'on':''}"><div class="swrow"><span><b>${esc(x.name)}</b>${on?' <span class="tag have">In use</span>':''}<br><span class="muted" style="font-size:14px">${src}</span></span>
+      <button class="sw" role="switch" aria-checked="${on}" aria-label="Use ${esc(x.name)}" data-act="aion" data-k="${p}" ${!x.hasKey&&!on?'disabled title="Add a key first"':''}></button></div>
+      <form class="keyrow" data-aikey="${p}"><input type="password" name="key" autocomplete="off" placeholder="${x.hasKey?'Paste a new key to replace it':'Paste your '+esc(x.name)+' API key ('+esc(x.keyHint)+')'}" aria-label="${esc(x.name)} API key"><button>Save</button></form>
+      <div class="acts" style="margin-top:8px">${x.hasKey?`<button type="button" data-act="aitest" data-k="${p}">Test</button>`:''}${x.hasKey&&x.keySource!='setup'?`<button type="button" class="ghost" data-act="aidel" data-k="${p}">Remove key</button>`:''}<a href="${esc(x.console)}" target="_blank" rel="noopener" style="align-self:center;font-size:14px">Get a key from ${esc(x.name)}</a></div>
+      ${msg?`<p style="margin:8px 0 0">${msg}</p>`:''}
+      <details><summary>Model</summary><form class="keyrow" data-aimodel="${p}"><input name="model" value="${esc(x.model)}" placeholder="${esc(x.defaultModel)} (default)" aria-label="${esc(x.name)} model"><button>Save</button></form><p class="muted" style="font-size:13px;margin:6px 0 0">Leave blank for the default. Change it only if ${esc(x.name)} retires the default model.</p></details></div>`}).join('');
+}
+document.addEventListener('submit',async e=>{
+  const f=e.target;if(!f.dataset||!(f.dataset.aikey||f.dataset.aimodel))return;e.preventDefault();
+  const p=f.dataset.aikey||f.dataset.aimodel;
+  try{
+    if(f.dataset.aikey){const key=f.key.value.trim();if(!key)return;await aiPut('/key/'+p,'PUT',{key});aiMsg[p]='<span class="ok">Key saved.</span> Tap Test to check it works.'}
+    else{await aiPut('','PUT',{models:{[p]:f.model.value.trim()}});aiMsg[p]='<span class="ok">Model saved.</span>'}
+  }catch(err){aiMsg[p]=`<span class="bad">${esc(err.message)}</span>`}
+  renderAi();
+});
+
+/* ---- ratings (Hardcover) ---- */
+let HC=null,hcMsg='';
+async function loadHc(){try{const r=await fetch('/api/ratings',{cache:'no-store'});if(r.ok){HC=await r.json();renderHc()}}catch(e){}}
+function renderHc(){
+  if(!HC||!$('#hcCard'))return;
+  $('#hcCard').innerHTML=`<div class="swrow"><span><b>Hardcover</b><br><span class="muted" style="font-size:14px">${HC.hasKey?'Key saved, ending …'+esc(HC.keyEnd):'No key yet. Ratings come from Open Library only, which has far fewer.'}<br>Ratings found for ${HC.rated} of ${HC.total} books.</span></span></div>
+    <form class="keyrow" id="hcForm"><input type="password" name="key" autocomplete="off" placeholder="${HC.hasKey?'Paste a new key to replace it':'Paste your Hardcover API key'}" aria-label="Hardcover API key"><button>Save</button></form>
+    <div class="acts" style="margin-top:8px">${HC.hasKey?'<button type="button" data-act="hctest">Test</button><button type="button" class="ghost" data-act="hcdel">Remove key</button>':''}<a href="https://hardcover.app/account/api" target="_blank" rel="noopener" style="align-self:center;font-size:14px">Get a key from Hardcover</a></div>
+    ${hcMsg?`<p style="margin:8px 0 0">${hcMsg}</p>`:''}
+    <p class="muted" style="font-size:13px;margin:8px 0 0">Hardcover keys expire after a while. If ratings stop updating, tap Test, and make a new key if it says so. Ratings are refreshed every couple of months.</p>`;
+}
+document.addEventListener('submit',async e=>{
+  if(e.target.id!=='hcForm')return;e.preventDefault();const key=e.target.key.value.trim();if(!key)return;
+  try{const r=await fetch('/api/ratings/key',{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify({key})});const d=await r.json();if(!r.ok)throw new Error(d.error);HC=d;hcMsg='<span class="ok">Key saved.</span> Tap Test, then “Fill in now” below to fetch ratings.'}catch(err){hcMsg=`<span class="bad">${esc(err.message)}</span>`}
+  renderHc();renderSettings();
+});
+
+/* ---- settings ---- */
+function renderSettings(){
+  if(!$('#setReaders'))return;
+  $('#setReaders').hset=[[S.names.a||'Reader one',S.names.email_a],[S.names.b||'Reader two',S.names.email_b]].map(([n,e])=>`<b>${esc(n)}</b><span class="muted">${esc(e||'no sign-in email set')}</span>`).join('')+`<b>Library</b><span class="muted">${esc(S.names.lib||'Our shelves')}</span>`;
+  renderAuthCard();
+  if(AUTH.mode==='builtin'){$('#setMe').previousElementSibling.hidden=true;$('#setMe').hset='';}else{
+  const known=!!(S.names.email_a&&S.names.email_b);
+  $('#setMe').hset=CFG.reader||(known&&(CFG.email||'').toLowerCase()==String(S.names['email_'+me]||'').toLowerCase())?`<p style="margin:0">Signed in as <b>${esc(name(me))}</b> <span class="muted">(${esc(CFG.email||'')})</span>. Each phone is recognised by the email it signs in with, so nobody can switch to the other person’s notes or gift ideas.</p>`:`<div class="owned no" style="font-weight:500">This phone signed in as <b>${esc(CFG.email||'unknown')}</b>, which doesn’t match either reader’s sign-in email. Add both emails under Readers so each phone knows whose it is. Until then, secret gift ideas are switched off.</div>`;}
+  const bs=[...S.books.values()].filter(b=>b.title);
+  const np=bs.filter(b=>!b.pages).length,ng=bs.filter(b=>!(b.tags&&b.tags.length)).length,nc=bs.filter(b=>!hasCover(b)).length,nm=bs.filter(b=>!(Array.isArray(b.moods)&&b.moods.length)&&!b.moodsManual&&(b.moodTry||0)<2).length,nr=bs.filter(b=>!b.rating&&!(b.ratingTry&&Date.now()-b.ratingTry<7*864e5)).length;
+  const aiAuto=!!(AI?AI.auto&&AI.provider!=='none':CFG.identify);
+  const nE=[...S.books.values()].filter(enrichWanted).length;
+  $('#setEnrich').hset=enriching?`<p style="margin:0"><b>${esc(enriching)}</b></p>`:(np+ng+nc+nm+nr?`<div class="kv"><b>${np}</b><span>missing a page count</span><b>${ng}</b><span>missing a genre</span><b>${nm}</b><span>without mood tags${aiAuto?'':' (needs AI for automatic lookups switched on)'}</span><b>${nr}</b><span>without a rating yet</span><b>${nc}</b><span>without a cover</span></div>`:'<p style="margin:0"><b>Every book has its page count, genre and cover.</b></p>');
+  $('#setEnrichActs').hset=enriching||!(np+ng+nc+nr+(aiAuto?nm:0))?'':nE||nr?'<button class="pri" data-act="enrich">Fill in now</button>':'<button data-act="enrichagain">Try again now</button>';
+  $('#kOn').setAttribute('aria-checked',String(S.display.kindle!==false));
+  $('#setTastes').hset=['a','b'].map(r=>{const P=prefs(r);return `<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}</b><br><span class="muted" style="font-size:14px">${P?esc([...(P.genres||[]).slice(0,4),...(P.moods||[]).slice(0,2)].join(', ')||'No favourites picked'):'Quiz not taken yet'}</span></span><button data-act="quiz" data-k="${r}">${P?'Change':'Take the quiz'}</button></div></div>`}).join('');
+  $('#setImport').hset=['a','b'].map(r=>`<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}’s Goodreads</b>${S.meta['import_'+r]?`<br><span class="muted" style="font-size:14px">Imported ${esc(dshort(S.meta['import_'+r].at))}: ${S.meta['import_'+r].journal} books</span>`:''}</span><label class="chip" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600">Choose file<input type="file" accept=".csv,text/csv" data-gr="${r}" hidden></label></div></div>`).join('');
+  const noc=[...S.books.entries()].filter(([,b])=>b.title&&!hasCover(b)).sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
+  $('#setNoCover').hset=noc.length?`<p class="muted" style="margin-top:0">Take a photo of your copy and it’s used everywhere, including on the Kindle.</p><div class="rows">${noc.map(([id,b])=>`<div class="row" style="cursor:default">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author)}</span></span><button data-act="coverphoto" data-id="${esc(id)}">Photograph</button></div>`).join('')}</div>`:'<p class="muted" style="margin-top:0">Every book has a cover.</p>';
+}
+
+/* ---- fill in missing details now ---- */
+let enriching='';
+async function fillIn(since=0){
+  if(enriching)return;let total=0,filled=0,moodsDone=0,moodsFail=0,ratingsDone=0,moodErr='';enriching='Looking up missing details…';renderSettings();
+  try{
+    for(let i=0;i<40;i++){
+      const r=await fetch('/api/enrich'+(since?'?since='+since:''),{method:'POST'});if(!r.ok)throw new Error('enrich '+r.status);
+      const d=await r.json();total+=d.checked;filled+=d.filled;
+      enriching=`Checked ${total} book${total==1?'':'s'}, found details for ${filled}${moodsDone?', mood tags for '+moodsDone:''}${ratingsDone?', ratings for '+ratingsDone:''}…${d.remaining?' '+d.remaining+' to go.':''}`;
+      etag='';await load();renderSettings();
+      moodsDone+=d.moods||0;moodsFail+=d.moodsFailed||0;if(d.moodError)moodErr=d.moodError;
+      ratingsDone+=d.ratings||0;
+      const moodMore=(d.moods||d.moodsFailed)&&d.moodsLeft>0,rateMore=d.ratingsLeft>0&&(d.ratings||i<2);
+      if((!d.remaining||!d.checked)&&!moodMore&&!rateMore)break;
+    }
+    enriching='';toast(moodErr?'Mood tagging failed: '+moodErr.slice(0,90):[filled?`Details for ${filled} book${filled==1?'':'s'}`:'',moodsDone?`moods for ${moodsDone}`:'',ratingsDone?`ratings for ${ratingsDone}`:'',moodsFail?`${moodsFail} couldn’t be tagged`:''].filter(Boolean).join(', ')||'Nothing more could be found for now');
+  }catch(e){console.error(e);enriching='';toast('Couldn’t look them up just now. It’ll keep trying in the background.')}
+  renderSettings();
+}
+
+/* ---- your own cover photo ---- */
+let coverFor=null;
+const coverInput=Object.assign(document.createElement('input'),{type:'file',accept:'image/*'});
+coverInput.setAttribute('capture','environment');coverInput.hidden=true;document.body.appendChild(coverInput);
+coverInput.addEventListener('change',async()=>{
+  const file=coverInput.files[0],id=coverFor;if(!file||!id)return;
+  toast('Saving the cover…');
+  try{
+    const bmp=await createImageBitmap(file);const s=Math.min(1,600/Math.max(bmp.width,bmp.height));
+    const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*s);cv.height=Math.round(bmp.height*s);cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',.82));
+    const r=await fetch('/api/bookcover/'+id,{method:'PUT',headers:{'content-type':'image/jpeg'},body:blob});
+    if(!r.ok)throw new Error('cover '+r.status);
+    const b=S.books.get(id);if(b)put('books/'+id,{...b,cover:{id,v:Date.now()}});
+    close();toast('Cover saved');
+  }catch(e){console.error(e);toast('Couldn’t save the cover. Try again.')}
+});
+
+/* ---- Kindle: redraw and send the picture whenever something changes ---- */
+let kTimer,kSent=ls.get('shelf.kSent')||'';
+const kKey=()=>JSON.stringify([S.meta.goals,['a','b'].map(r=>{const c=S.current[r];return c&&c.bookId?newNotes(c.bookId,r).length:0}),S.display,S.names.a,S.names.b,S.names.lib,S.current.a,S.current.b,['a','b'].map(r=>{const c=S.current[r];const b=c&&S.books.get(c.bookId);return b?[b.title,b.author,b.pages,coverUrl(b)]:0}),S.books.size,[...S.journal.values()].filter(j=>String(j.finishedOn||'').startsWith(String(new Date().getFullYear()))).length]);
+function kindleSoon(){clearTimeout(kTimer);kTimer=setTimeout(()=>sendKindle(false),1500)}
+async function sendKindle(force){
+  if(!S.loaded||S.display.kindle===false)return;
+  const key=kKey();if(!force&&key===kSent)return;
+  try{if(document.fonts){await document.fonts.load('32px "Young Serif"');await document.fonts.load('600 18px Figtree')}}catch(e){}
+  await Promise.all(['a','b'].map(r=>{const c=S.current[r];return loadCover(c&&S.books.get(c.bookId))}));
+  drawKindle();
+  try{
+    const blob=await greyPng();
+    const r=await fetch('/api/kindle',{method:'PUT',headers:{'content-type':'image/png'},body:blob});
+    if(!r.ok)throw new Error('kindle '+r.status);
+    kSent=key;ls.set('shelf.kSent',key);ls.set('shelf.kAt',String(Date.now()));kStatus();
+    if(force)$('#kdlMsg').textContent='Sent. The Kindle will pick it up at its next check.';
+  }catch(e){console.error(e);if(force)$('#kdlMsg').textContent='Couldn’t send it. Check you’re online and try again.'}
+}
+function renderKOpts(){
+  const on=S.display.kindle!==false;$('#kOff').hidden=on;$('#kOnView').hidden=!on;
+  const d=S.display||{};const side=d.layout=='side';
+  $('#kLayout').hset=[['upright','Upright'],['side','On its side']].map(([k,l])=>`<button class="chip ${(side?'side':'upright')==k?'on':''}" data-act="klay" data-k="${k}">${l}</button>`).join('');
+  $('#kTurnWrap').hidden=!side;
+  $('#kTurn').hset=[['left','To the left'],['right','To the right']].map(([k,l])=>`<button class="chip ${(d.turn||'left')==k?'on':''}" data-act="kturn" data-k="${k}">${l}</button>`).join('');
+}
+function kStatus(){const t=+ls.get('shelf.kAt');const el=$('#kSync');if(el)el.textContent=t?'Last sent from this phone '+ago(t)+' at '+new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'.':'Not sent from this phone yet.'}
+
+/* ---- toast ---- */
+const covers=new Map();
+function loadCover(b){const u=coverUrl(b);if(!u)return Promise.resolve(null);if(covers.has(u))return covers.get(u).p;
+  const img=new Image();const p=new Promise(res=>{img.onload=()=>res(img);img.onerror=()=>res(null);setTimeout(()=>res(img.complete&&img.naturalWidth?img:null),8000)});img.src=u;covers.set(u,{img,p});return p}
+function coverImg(b){const c=covers.get(coverUrl(b));return c&&c.img.complete&&c.img.naturalWidth?c.img:null}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+
+/* ---- routing ---- */
+const TABS=['now','shelves','next','wish','shop','journal','kindle','settings'];
+function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'now';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==t));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab==t));$('#gear').classList.toggle('on',t=='settings');if(t=='settings'){loadAi();loadHc();authStatus().then(renderAuthCard)}if(t=='kindle'){drawKindle();kStatus();Promise.all(['a','b'].map(r=>{const c=S.current[r];return loadCover(c&&S.books.get(c.bookId))})).then(drawKindle)}}
+window.addEventListener('hashchange',route);
+
+function renderAll(){
+  $('#libname').textContent=S.names.lib||'Our shelves';document.title=S.names.lib||'Our shelves';
+  renderHeader();renderKOpts();renderNow();renderShelves();renderNext();renderJournal();renderSettings();renderShop();renderWish();status();
+  if($('#kindle').classList.contains('on'))drawKindle();
+}
+
+/* ---- events ---- */
+$('#q').addEventListener('input',()=>{shelfLimit=150;renderShelves()});
+document.addEventListener('click',async e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,r=el.dataset.r,id=el.dataset.id,k=el.dataset.k;
+  if(false){}
+  else if(a=='names')askNames();
+  else if(a=='close')close();
+  else if(a=='add')addBook();
+  else if(a=='list')addList();
+  else if(a=='photo')addPhoto();
+  else if(a=='edit')editBook(id);
+  else if(a=='del'){if(el.dataset.sure){if(S.books.get(id)?.cover)fetch('/api/bookcover/'+id,{method:'DELETE'});put('books/'+id,null);close();toast('Removed')}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
+  else if(a=='sf'){shelfF=k;shelfLimit=150;renderShelves()}
+  else if(a=='more'){shelfLimit+=300;renderShelves()}
+  else if(a=='choose')chooseBook(r);
+  else if(a=='startas')startReading(r,id);
+  else if(a=='gonext'){nx.for=r;location.hash='#next';renderNext()}
+  else if(a=='page')updatePage(r);
+  else if(a=='clearpage'){put('current/'+r,{...S.current[r],page:null,updatedAt:Date.now()});close()}
+  else if(a=='finish')finish(r);
+  else if(a=='star'){stars=+el.dataset.n==stars?0:+el.dataset.n;drawStars()}
+  else if(a=='dnf')dnfForm(r);
+  else if(a=='kindleon'){put('meta/display',{...S.display,kindle:S.display.kindle===false});}
+  else if(a=='notes')notesView(id);
+  else if(a=='notedel'){put('note/'+id,null);const n=dlg.querySelector('form');close();}
+  else if(a=='goals')goalsForm(k);
+  else if(a=='nxfor'){nx.for=k;renderNext()}
+  else if(a=='nxmood'){nx.mood=k;renderNext()}
+  else if(a=='nxtop'){nx.top=!nx.top;renderNext()}
+  else if(a=='nxlen'){nx.len=k;renderNext()}
+  else if(a=='draw'){close();draw()}
+  else if(a=='nxstart')startPick(id);
+  else if(a=='nxsnooze')snooze(id);
+  else if(a=='quiz')quiz(k);
+  else if(a=='nxbuy')suggestBuy();
+  else if(a=='nxwish'||a=='nxnope'){const f=nxFor(),x=($('#nxBuy')._list||[])[+k];if(x){if(a=='nxwish'){put('wish/'+uid(),{title:x.title,author:x.author,pages:x.pages||null,tags:[],isbn:x.isbn||'',coverOl:x.coverOl||'',why:x.why||'',rating:x.rating||null,wantedBy:f,addedBy:me,source:'ai',addedAt:Date.now()});toast('Added to the wishlist')}else{const P={...(prefs(f)||{})};P.notForMe=[...(P.notForMe||[]),x.title].slice(-200);put('meta/prefs_'+f,P)}}}
+  else if(a=='jy'){jYear=k;renderJournal()}
+  else if(a=='logpast')logPast();
+  else if(a=='jedit')editEntry(id);
+  else if(a=='jdel'){if(el.dataset.sure){put('journal/'+id,null);close()}else{el.dataset.sure=1;el.textContent='Tap again to delete'}}
+  else if(a=='addcands'){const f=new FormData(el.closest('form'));const rb={a:!!f.get('read_a'),b:!!f.get('read_b')};let n=0;(dlg._cands||[]).forEach((b,i)=>{if(f.get('c'+i)){put('books/'+uid(),{title:String(b.title),author:String(b.author||''),pages:parseInt(b.pages)||null,tags:[],readBy:rb,addedAt:Date.now()+i});n++}});close();toast(n+' added')}
+  else if(a=='kpush'){kSent='';await sendKindle(true)}
+  else if(a=='scan')scan();
+  else if(a=='shopscan')scan('shop');
+  else if(a=='shopwish'||a=='shopgift'){if(a=='shopgift'&&!CFG.reader){toast('Add both sign-in emails in Settings → Readers to use gift ideas');return}const r=shopHist.find(x=>x.key==el.dataset.k);if(r){const x={title:r.title,author:r.author||'',pages:r.pages||null,tags:r.genres||[],isbn:r.isbn||'',rating:r.rating||null,addedAt:Date.now()};
+    if(a=='shopwish')put('wish/'+uid(),{...x,wantedBy:me,addedBy:me,source:'shop'});else put('gift/'+uid(),{...x,by:me,for:other(me),note:'',bought:false});
+    toast(a=='shopwish'?'Added to the wishlist':'Saved as a secret gift idea');drawShop(r)}}
+  else if(a=='wf'){wF=k;renderWish()}
+  else if(a=='wadd')wishForm('wish');
+  else if(a=='gadd'){if(!CFG.reader){toast('Add both sign-in emails in Settings → Readers to use gift ideas');return}wishForm('gift')}
+  else if(a=='wedit')wishForm('wish',id);
+  else if(a=='wbought')wishToShelves(id);
+  else if(a=='wgift'){if(!CFG.reader){toast('Add both sign-in emails in Settings → Readers to use gift ideas');return}const w=S.wish.get(id);if(w){put('gift/'+uid(),{title:w.title,author:w.author||'',pages:w.pages||null,tags:w.tags||[],isbn:w.isbn||'',coverOl:w.coverOl||'',by:me,for:other(me),note:'',bought:false,addedAt:Date.now()});toast('Copied to your secret gift ideas')}}
+  else if(a=='wdel'){if(el.dataset.sure){put('wish/'+id,null);close()}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
+  else if(a=='gbought'){const g=S.gift.get(id);if(g)put('gift/'+id,{...g,bought:!g.bought})}
+  else if(a=='gdel'){if(el.dataset.sure){put('gift/'+id,null);close()}else{el.dataset.sure=1;el.textContent=el.textContent=='✕'?'Remove?':'Tap again to remove'}}
+  else if(a=='shopadd'){const r=shopHist.find(x=>x.key==el.dataset.k);if(r)addBook({isbn:r.isbn,title:r.title,author:r.author,pages:r.pages,tags:r.genres||[],msg:r.title?'':'Type the title and author.'})}
+  else if(a=='shopclear'){shopHist=[];ls.set('shelf.shop','[]');renderShop()}
+  else if(a=='hctest'){hcMsg='Testing…';renderHc();try{const r=await fetch('/api/ratings/test',{method:'POST'});const d=await r.json();hcMsg=d.ok?`<span class="ok">Working.</span> <span class="muted">${esc(d.sample||'')}</span>`:`<span class="bad">Not working:</span> ${esc(d.error)}`}catch(e){hcMsg='<span class="bad">Couldn’t reach the server.</span>'}renderHc()}
+  else if(a=='hcdel'){if(el.dataset.sure){const r=await fetch('/api/ratings/key',{method:'DELETE'});if(r.ok){HC=await r.json();hcMsg=''}renderHc()}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
+  else if(a=='authlink')showLink(k);
+  else if(a=='authpw')passwordForm();
+  else if(a=='authall'){if(el.dataset.sure){try{await authPost('signout-all');toast('Your other devices are signed out')}catch(e){toast(e.message)}}else{el.dataset.sure=1;el.textContent='Tap again to sign them out'}}
+  else if(a=='authout'){if(el.dataset.sure){await authPost('logout').catch(()=>{});location.reload()}else{el.dataset.sure=1;el.textContent='Tap again to sign out'}}
+  else if(a=='copylink'){try{await navigator.clipboard.writeText(el.dataset.u);toast('Link copied')}catch(e){toast('Couldn’t copy: press and hold the link instead')}}
+  else if(a=='sharelink'){try{await navigator.share({title:'Our shelves',text:el.dataset.t||'',url:el.dataset.u})}catch(e){}}
+  else if(a=='forgot')forgotFlow();
+  else if(a=='backsignin')signinFlow();
+  else if(a=='aiauto'){aiPut('','PUT',{auto:!AI.auto}).catch(e=>toast(e.message))}
+  else if(a=='aion'){aiPut('','PUT',{provider:AI.provider==k?'none':k}).catch(e=>toast(e.message))}
+  else if(a=='aidel'){if(el.dataset.sure){aiMsg[k]='';aiPut('/key/'+k,'DELETE').catch(e=>toast(e.message))}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
+  else if(a=='aitest'){aiMsg[k]='Testing…';renderAi();try{const r=await fetch('/api/ai/test/'+k,{method:'POST'});const d=await r.json();aiMsg[k]=d.ok?`<span class="ok">Working</span> <span class="muted">(${esc(d.model)})</span>`:`<span class="bad">Not working:</span> ${esc(d.error||'no answer')}`}catch(e){aiMsg[k]='<span class="bad">Couldn’t reach the server.</span>'}renderAi()}
+  else if(a=='enrich')fillIn();
+  else if(a=='enrichagain')fillIn(Date.now());
+  else if(a=='shelfnone'){const f=el.closest('form');const bs=[...f.querySelectorAll(`input[data-shelf="${el.dataset.shelf}"]`)];const any=bs.some(x=>x.checked);bs.forEach(x=>x.checked=!any);el.textContent=any?'Tick this shelf':'Untick this shelf'}
+  else if(a=='klay'){put('meta/display',{...S.display,layout:k});drawKindle()}
+  else if(a=='kturn'){put('meta/display',{...S.display,turn:k});drawKindle()}
+  else if(a=='coverphoto'){coverFor=id;coverInput.value='';coverInput.click()}
+  else if(a=='coverdel'){const b=S.books.get(id);if(b){const nb={...b};delete nb.cover;put('books/'+id,nb);fetch('/api/bookcover/'+id,{method:'DELETE'});close()}}
+  else if(a=='isbn'){const f=el.closest('form');lookupInto(f.querySelector('#fi').value,f)}
+});
+
+route();renderAll();
+
+let started=false;
+async function startApp(){
+  if(started){refreshCfg();load();return}started=true;
+  try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok)CFG=await r.json()}catch(e){}
+  if(CFG.identify)$('#photoBtn').hidden=false;
+  await load();flush();
+  setInterval(()=>{if(document.visibilityState=='visible')load()},20000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){load();flush()}});
+  window.addEventListener('online',()=>{load();flush()});
+  if(document.fonts)document.fonts.ready.then(()=>{drawKindle();kindleSoon()});
+}
+(async()=>{
+  const st=await authStatus();
+  const h=location.hash.match(/^#(join|reset|pair)=([A-Za-z0-9_-]+)$/);
+  if(st.mode==='builtin'){
+    if(h)return linkFlow(h[1],h[2]);
+    if(!st.setup)return setupFlow();
+    if(!st.me)return signinFlow();
+  }
+  startApp();
+})();
+}
+</script>
+</body>
+</html>
