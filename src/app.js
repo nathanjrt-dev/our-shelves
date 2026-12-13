@@ -190,11 +190,25 @@ async function api(request, env, url, who, ctx) {
   }
 
   // A book's blurb, from the free book databases (and Hardcover, if a key is set). Never uses AI credit.
+  // Saved here on the server, merged into the book as it is now, so it never overwrites
+  // anything else that changed meanwhile (like a cover that was just found).
   if (p[1] === 'blurb' && m === 'POST') {
-    const b = await request.json().catch(() => ({}));
+    const q = await request.json().catch(() => ({}));
+    const id = String(q.id || '');
+    const row = ID_RE.test(id) ? await env.DB.prepare("SELECT data FROM items WHERE kind = 'books' AND id = ?1").bind(id).first() : null;
+    const b = row ? JSON.parse(row.data) : q;
     if (!b || !String(b.title || '').trim()) return json({ error: 'Need a title' }, { status: 400 });
-    try { return json(await findBlurb(b, env, await getConfig(env, 'key_hardcover'))); }
-    catch (e) { console.log('blurb', e.message); return json({ found: false }); }
+    let res = { found: false };
+    try { res = await findBlurb(b, env, await getConfig(env, 'key_hardcover')); } catch (e) { console.log('blurb', e.message); }
+    if (row && !res.failed) {
+      const cur = JSON.parse((await env.DB.prepare("SELECT data FROM items WHERE kind = 'books' AND id = ?1").bind(id).first())?.data || row.data);
+      if (!cur.blurb) {
+        if (res.found) { cur.blurb = res.text; cur.blurbSrc = res.src; }
+        cur.blurbTried = Date.now();
+        await env.DB.batch([env.DB.prepare("UPDATE items SET data = ?1, updated_at = ?2 WHERE kind = 'books' AND id = ?3").bind(JSON.stringify(cur), Date.now(), id), bumpRev(env)]);
+      }
+    }
+    return json(res);
   }
 
   // A photo of your own copy, used when the databases have no cover.
@@ -275,6 +289,35 @@ async function api(request, env, url, who, ctx) {
     const res = ok ? new Response(await r.arrayBuffer(), { headers: { 'content-type': r.headers.get('content-type'), 'cache-control': 'private, max-age=2592000' } }) : text('No cover', 404);
     if (ok) ctx.waitUntil(cache.put(key, new Response(res.clone().body, { headers: { 'content-type': res.headers.get('content-type'), 'cache-control': 'public, max-age=2592000' } })));
     return res;
+  }
+
+  // Covers found on Hardcover, Apple Books or Wikipedia, fetched through here so phones
+  // (and the Kindle picture) can use them. Only those three sites are allowed.
+  if (p[1] === 'xcover' && m === 'GET') {
+    const u = url.searchParams.get('u') || '';
+    if (!coverHostOk(u)) return text('Not allowed', 400);
+    const cache = caches.default, key = new Request('https://cover-cache.internal/x/' + encodeURIComponent(u));
+    const hit = await cache.match(key);
+    if (hit) return hit;
+    let r = null; try { r = await fetch(u, { headers: { 'user-agent': 'OurShelves/1.0 (personal home library)' } }); } catch {}
+    const ok = !!r && r.ok && (r.headers.get('content-type') || '').startsWith('image/');
+    const res = ok ? new Response(await r.arrayBuffer(), { headers: { 'content-type': r.headers.get('content-type'), 'cache-control': 'private, max-age=2592000' } }) : text('No cover', 404);
+    if (ok) ctx.waitUntil(cache.put(key, new Response(res.clone().body, { headers: { 'content-type': res.headers.get('content-type'), 'cache-control': 'public, max-age=2592000' } })));
+    return res;
+  }
+
+  // Look for a cover for one book now (the "Look for a cover" button).
+  if (p[1] === 'findcover' && ID_RE.test(p[2] || '') && m === 'POST') {
+    const row = await env.DB.prepare("SELECT data FROM items WHERE kind = 'books' AND id = ?1").bind(p[2]).first();
+    if (!row) return json({ error: 'No such book' }, { status: 404 });
+    let found = {};
+    try { found = await findCover(JSON.parse(row.data), env, ctx, await getConfig(env, 'key_hardcover')); } catch (e) { console.log('findcover', e.message); }
+    const cur = JSON.parse((await env.DB.prepare("SELECT data FROM items WHERE kind = 'books' AND id = ?1").bind(p[2]).first())?.data || row.data);
+    const k = COVER_KEYS.find(k => found[k]);
+    cur.coverHunt = { v: COVER_V, tries: (cur.coverHunt?.v === COVER_V ? cur.coverHunt.tries || 0 : 0) + 1, last: Date.now() };
+    if (k && enrichNeeds(cur).cover) cur[k] = found[k];
+    await env.DB.batch([env.DB.prepare("UPDATE items SET data = ?1, updated_at = ?2 WHERE kind = 'books' AND id = ?3").bind(JSON.stringify(cur), Date.now(), p[2]), bumpRev(env)]);
+    return json({ found: !!k, source: found.coverX?.s || (found.coverOl ? 'openlibrary' : found.coverG ? 'google' : found.coverIsbn ? 'isbn' : '') });
   }
 
   // Open Library covers by their own id (used for books added without an ISBN).
@@ -529,12 +572,21 @@ function enrichNeeds(b) {
   return {
     pages: !b.pages,
     tags: !(Array.isArray(b.tags) && b.tags.length),
-    cover: !b.cover && !b.coverIsbn && !b.coverOl && !b.coverG, // a cover we've actually checked exists
+    cover: !b.cover && !b.coverIsbn && !b.coverOl && !b.coverG && !b.coverX, // a cover we've actually checked exists
   };
+}
+// Covers get their own retries: when new cover sources are added (COVER_V goes up),
+// every book still without one is searched again, even if it was given up on before.
+const COVER_V = 2, COVER_KEYS = ['coverIsbn', 'coverOl', 'coverG', 'coverX'];
+function coverHuntDue(b, now = Date.now()) {
+  const h = b.coverHunt || {};
+  if ((h.v || 0) < COVER_V) return true;
+  return (h.tries || 0) < 3 && !(h.last && now - h.last < WEEK);
 }
 function enrichWanted(b, now = Date.now()) {
   const n = enrichNeeds(b);
   if (!b.title || !(n.pages || n.tags || n.cover)) return false;
+  if (n.cover && coverHuntDue(b, now)) return true;
   const e = b.enrich || {};
   if ((e.tries || 0) >= 3) return false;
   if (e.last && now - e.last < WEEK) return false;
@@ -551,21 +603,24 @@ async function runEnrich(env, since = 0, ctx = null) {
   // The "Use AI for automatic lookups" switch: when off, the job only uses the free sources.
   const ai = activeAi(await getAi(env), { forAuto: true });
   const budget = { ai: ai ? ENRICH_CLAUDE_MAX : 0 };
+  const hcKey = await getConfig(env, 'key_hardcover');
   let filled = 0;
   // Cloudflare's free plan allows about 50 outside requests per run; cover hunting uses the most.
   const batch = [];
   let cost = 0;
   for (const t of todo) {
-    const c = (enrichNeeds(t.b).cover ? 16 : 0) + 7;
+    const nn = enrichNeeds(t.b), hunt = nn.cover && (since || coverHuntDue(t.b, now));
+    const c = (hunt ? 18 : 0) + (nn.pages || nn.tags ? 7 : 0);
     if (batch.length && cost + c > 45) break;
     batch.push(t); cost += c;
     if (batch.length >= ENRICH_BATCH) break;
   }
   for (const { id, b } of batch) {
     let found = {};
-    const need = enrichNeeds(b);
-    if (need.pages || need.tags) { try { found = await enrichOne(b, env, known, budget, ai); } catch (e) { console.log('enrich one', id, e.message); } }
-    if (need.cover) { try { Object.assign(found, await findCover({ ...b, isbnGuess: b.isbnGuess || found.isbnGuess }, env, ctx)); } catch (e) { console.log('enrich cover', id, e.message); } }
+    const need = enrichNeeds(b), hunt = need.cover && (since || coverHuntDue(b, now));
+    const other = (need.pages || need.tags) && (since || ((b.enrich?.tries || 0) < 3 && !(b.enrich?.last && now - b.enrich.last < WEEK)));
+    if (other) { try { found = await enrichOne(b, env, known, budget, ai); } catch (e) { console.log('enrich one', id, e.message); } }
+    if (hunt) { try { Object.assign(found, await findCover({ ...b, isbnGuess: b.isbnGuess || found.isbnGuess }, env, ctx, hcKey)); } catch (e) { console.log('enrich cover', id, e.message); } }
     // Re-read just before writing, so a change made on a phone meanwhile isn't lost.
     const row = await env.DB.prepare("SELECT data FROM items WHERE kind = 'books' AND id = ?1").bind(id).first();
     if (!row) continue;
@@ -574,10 +629,11 @@ async function runEnrich(env, since = 0, ctx = null) {
     if (n.pages && found.pages) { cur.pages = found.pages; changed = true; }
     if (n.tags && found.genres?.length) { cur.tags = matchTags(found.genres, known); changed = true; }
     if (!cur.isbn && !cur.isbnGuess && found.isbnGuess) cur.isbnGuess = found.isbnGuess;
-    if (n.cover) for (const k of ['coverIsbn', 'coverOl', 'coverG']) if (found[k]) { cur[k] = found[k]; changed = true; break; }
+    if (n.cover) for (const k of COVER_KEYS) if (found[k]) { cur[k] = found[k]; changed = true; break; }
+    if (hunt) cur.coverHunt = { v: COVER_V, tries: (cur.coverHunt?.v === COVER_V ? cur.coverHunt.tries || 0 : 0) + 1, last: Date.now() };
     if (changed) filled++;
     if (!changed && found.waitingForAi && !since) continue; // over this run's budget: try again next run, don't count it
-    cur.enrich = { tries: (cur.enrich?.tries || 0) + 1, last: Date.now() };
+    if (other) cur.enrich = { tries: (cur.enrich?.tries || 0) + 1, last: Date.now() };
     await env.DB.batch([
       env.DB.prepare("UPDATE items SET data = ?1, updated_at = ?2 WHERE kind = 'books' AND id = ?3").bind(JSON.stringify(cur), Date.now(), id),
       bumpRev(env),
@@ -646,25 +702,58 @@ async function enrichOne(b, env, known, budget, ai) {
 
 // Find a cover that actually exists: the book's own ISBN first, then covers of
 // other editions of the same book (Open Library, Google Books, Blackwell's).
-async function findCover(b, env, ctx) {
+// Where covers come from, in order. Free sources first; Hardcover only if you've added a key.
+// Photographing your own copy is the last resort, and only ever done by you.
+async function findCover(b, env, ctx, hcKey = '') {
   const has = async i => { try { return (await cover(i, env, ctx || { waitUntil() {} })).ok; } catch { return false; } };
+  // 1. The book's own ISBN: Open Library, Google Books and Blackwell's.
   for (const i of [b.isbn, b.isbnGuess].filter(x => x && /^[0-9Xx]{10,13}$/.test(x))) if (await has(i)) return { coverIsbn: toIsbn13(i) };
 
   const title = String(b.title || '').trim(), author = String(b.author || '').trim();
   if (!title) return {};
   const surname = author && !/^various$/i.test(author) ? author.split(',')[0].trim().split(/\s+/).pop() : '';
   const editions = [];
+  const viaUrl = async (s, u) => (coverHostOk(u) && await imageOk(u)) ? { coverX: { s, u } } : null;
+  let r;
 
-  try {
-    const q = `title=${encodeURIComponent(title)}${surname ? `&author=${encodeURIComponent(surname)}` : ''}&fields=title,author_name,cover_i,isbn&limit=8`;
-    const d = await getJson(`https://openlibrary.org/search.json?${q}`);
-    for (const doc of d?.docs || []) {
-      if (!sameBook(doc.title, (doc.author_name || []).join(' '), title, surname)) continue;
-      if (doc.cover_i) return { coverOl: String(doc.cover_i) };
-      for (const i of doc.isbn || []) if (/^97[89]\d{10}$/.test(i)) editions.push(i);
-    }
-  } catch (e) { console.log('cover ol search', e.message); }
+  // 2. Open Library, by title and author, then a looser search (catches "Kafka on the Shore" filed with a subtitle).
+  for (const q of [`title=${encodeURIComponent(title)}${surname ? `&author=${encodeURIComponent(surname)}` : ''}`, `q=${encodeURIComponent(`${title} ${surname}`.trim())}`]) {
+    try {
+      const d = await getJson(`https://openlibrary.org/search.json?${q}&fields=title,author_name,cover_i,isbn&limit=8`);
+      let any = false;
+      for (const doc of d?.docs || []) {
+        if (!sameBook(doc.title, (doc.author_name || []).join(' '), title, surname)) continue;
+        any = true;
+        if (doc.cover_i) return { coverOl: String(doc.cover_i) };
+        for (const i of doc.isbn || []) if (/^97[89]\d{10}$/.test(i)) editions.push(i);
+      }
+      if (any) break;
+    } catch (e) { console.log('cover ol search', e.message); }
+  }
 
+  // 3. Hardcover, if you've added a key: good covers for most mainstream books.
+  if (hcKey) {
+    try {
+      const hits = (await hcSearch(hcKey, `${title} ${surname}`.trim(), 5)).filter(h => sameBook(h.title, (h.author_names || []).join(' '), title, surname));
+      for (const h of hits) {
+        const u = typeof h.image === 'string' ? h.image : h.image?.url;
+        if (u && (r = await viaUrl('hardcover', u))) return r;
+        for (const i of h.isbns || []) if (/^97[89]\d{10}$/.test(i)) editions.push(i);
+      }
+    } catch (e) { console.log('cover hardcover', e.message); }
+  }
+
+  // 4. Apple Books: almost every mainstream book is there as an ebook, with a large cover.
+  for (const country of ['gb', 'us']) {
+    try {
+      const d = await getJson(`https://itunes.apple.com/search?media=ebook&entity=ebook&limit=8&country=${country}&term=${encodeURIComponent(`${title} ${surname}`.trim())}`);
+      const hit = (d?.results || []).find(x => x.artworkUrl100 && sameBook(x.trackName, x.artistName, title, surname));
+      if (hit && (r = await viaUrl('apple', hit.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/, '/600x600bb.jpg')))) return r;
+      if (hit) break;
+    } catch (e) { console.log('cover apple', e.message); }
+  }
+
+  // 5. Google Books, by title and author.
   try {
     const key = env.GOOGLE_BOOKS_KEY ? `&key=${env.GOOGLE_BOOKS_KEY}` : '';
     const q = `intitle:${encodeURIComponent(title)}${surname ? `+inauthor:${encodeURIComponent(surname)}` : ''}`;
@@ -677,13 +766,36 @@ async function findCover(b, env, ctx) {
     }
   } catch (e) { console.log('cover google search', e.message); }
 
-  for (const i of [...new Set(editions)].filter(i => i !== b.isbn && i !== b.isbnGuess).slice(0, 4)) {
+  // 6. Other editions' ISBNs found above, at Open Library and Blackwell's.
+  for (const i of [...new Set(editions)].filter(i => i !== b.isbn && i !== b.isbnGuess).slice(0, 3)) {
     try {
-      const r = await fetch(`https://blackwells.co.uk/jacket/500x500/${i}.jpg`, { headers: { 'user-agent': 'Mozilla/5.0 (OurShelves personal library)' } });
-      if (r.ok && (r.headers.get('content-type') || '').startsWith('image/') && (await r.arrayBuffer()).byteLength > 3000) return { coverIsbn: i };
+      const o = await fetch(`https://covers.openlibrary.org/b/isbn/${i}-L.jpg?default=false`, { headers: UA.headers });
+      if (o.ok && (o.headers.get('content-type') || '').startsWith('image/') && (await o.arrayBuffer()).byteLength > 1500) return { coverIsbn: i };
+      const bw = await fetch(`https://blackwells.co.uk/jacket/500x500/${i}.jpg`, { headers: { 'user-agent': 'Mozilla/5.0 (OurShelves personal library)' } });
+      if (bw.ok && (bw.headers.get('content-type') || '').startsWith('image/') && (await bw.arrayBuffer()).byteLength > 3000) return { coverIsbn: i };
     } catch {}
   }
+
+  // 7. Wikipedia: well-known books usually have a cover on their article (often the first edition).
+  try {
+    const d = await getJson(`https://en.wikipedia.org/w/rest.php/v1/search/page?q=${encodeURIComponent(`${title} ${author} book`)}&limit=5`);
+    for (const pg of d?.pages || []) {
+      const desc = String(pg.description || '');
+      if (!pg.thumbnail?.url || !sameBook(pg.title, desc, title, surname) || !/novel|book|memoir|collection|non-fiction|nonfiction|stories|poetry|biography/i.test(desc)) continue;
+      const u = ('https:' + pg.thumbnail.url.replace(/^https?:/, '')).replace(/\/(\d+)px-/, '/400px-');
+      if ((r = await viaUrl('wikipedia', u))) return r;
+    }
+  } catch (e) { console.log('cover wikipedia', e.message); }
   return {};
+}
+function coverHostOk(u) {
+  try { const h = new URL(u); return h.protocol === 'https:' && /(^|\.)(assets\.hardcover\.app|mzstatic\.com|upload\.wikimedia\.org|hardcover-production\.s3\.amazonaws\.com)$/.test(h.hostname); } catch { return false; }
+}
+async function imageOk(u) {
+  try {
+    const r = await fetch(u, { headers: { 'user-agent': 'OurShelves/1.0 (personal home library)' } });
+    return r.ok && (r.headers.get('content-type') || '').startsWith('image/') && (await r.arrayBuffer()).byteLength > 3000;
+  } catch { return false; }
 }
 const googleCoverUrl = id => `https://books.google.com/books/content?id=${id}&printsec=frontcover&img=1&zoom=1`;
 async function googleCoverOk(id) {
@@ -987,7 +1099,7 @@ async function cover(raw, env, ctx) {
 
   let img = null;
   try {
-    const r = await fetch(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`, { redirect: 'follow' });
+    const r = await fetch(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`, { redirect: 'follow', headers: UA.headers });
     if (r.ok && (r.headers.get('content-type') || '').startsWith('image/')) {
       const buf = await r.arrayBuffer();
       if (buf.byteLength > 1500) img = { buf, type: r.headers.get('content-type') };

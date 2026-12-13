@@ -132,7 +132,7 @@ Our Shelves isn't a service you sign up to. You run your own copy, free on Cloud
 
 - **Your own sign-in each.** Each of you has your own password. An invite link or QR code brings your partner in, and each phone stays signed in.
 - **Keys stay on the server.** If you add an AI or Hardcover key, it's stored on your server and never sent to the phones.
-- **Only titles leave home.** Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only titles and ISBNs are sent.
+- **Only titles leave home.** Book lookups go to Open Library, Google Books, Apple Books and Wikipedia, and to Hardcover and your AI provider if you add them. Only titles, authors and ISBNs are sent.
 - **AI is optional (but recommended for the full experience).** Everything except shelf-photo import works without it. If you add a key, you pay the provider directly, typically a few pence a month.
 
 ## Up and running before the kettle boils
@@ -260,7 +260,7 @@ Got the paperback but it found the hardback? Enter the ISBN from your copy and t
 
 ### Where book details come from
 
-Covers and details come from Open Library, Google Books and Blackwell's, with an AI web search as a fallback when they draw a blank. Every 15 minutes a background job fills in missing page counts, genres, covers, moods and ratings, a few books at a time. It doesn't retry the same book endlessly, so it won't keep spending AI credit on a book it can't find.
+Details come from Open Library and Google Books, with an AI web search as a fallback when they draw a blank. Covers come from Open Library, Google Books, Blackwell's, Apple Books, Hardcover (if you've added a key) and Wikipedia, in that order. If none of them has one, you can photograph your own copy. Every 15 minutes a background job fills in missing page counts, genres, covers, moods and ratings, a few books at a time. It doesn't retry the same book endlessly, so it won't keep spending AI credit on a book it can't find.
 
 ## Optional extras
 
@@ -305,7 +305,7 @@ To use it again, switch it on in Settings, then choose **KUAL â†’ Our shelves â†
 - Secret gift ideas are kept out of the other person's view by the server: they never reach your partner's phone.
 - Notes pinned to a page stay locked until your partner reaches that page. Only the person who wrote a note can edit or delete it.
 - Passwords are stored salted and hashed. Sign-in cookies can be revoked with **Sign out other devices**.
-- Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only book titles and ISBNs are sent.
+- Book lookups go to Open Library, Google Books, Apple Books and Wikipedia, and to Hardcover and your AI provider if you add them. Only book titles, authors and ISBNs are sent.
 - AI and Hardcover keys stay on your server and are never sent to phones.
 - Twice a day at most, your server checks this repository for a newer version number. Nothing about you or your library is sent.
 
@@ -343,7 +343,7 @@ You're probably on Render's free plan, which can't keep files. Use the Starter p
 <details>
 <summary><b>A book has no cover or page count</b></summary>
 
-Wait for the background job (it runs every 15 minutes), or use the re-check tools in Settings. Without an AI key, books missing from the free databases stay as you entered them.
+Wait for the background job (it runs every 15 minutes), or open the book and tap **Find a cover**. Settings also lists every book without a cover, with **Look again** for each. Without an AI key, books missing from the free databases stay as you entered them.
 </details>
 
 <details>

@@ -4,6 +4,17 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.4.0 (13 December 2026)
+
+**Better at finding covers**
+- **More places to look.** As well as Open Library, Google Books and Blackwell's, covers now come from **Apple Books**, **Hardcover** (if you've added a Hardcover key) and **Wikipedia**. Mainstream books that were left without a cover should now get one.
+- **Books it had given up on get another go.** Every book still without a cover is searched again over the next day or so, even if it had already been tried three times.
+- **"Find a cover"** on a book's details page, and **Look again** in Settings, search every source straight away.
+- Photographing your own copy is still there, as the last resort.
+- Fix: a blurb being saved could occasionally undo a cover found at the same moment.
+
+**To do when you update:** nothing.
+
 ## 1.3.0 (13 December 2026)
 
 **New**
