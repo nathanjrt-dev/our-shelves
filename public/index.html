@@ -182,6 +182,17 @@ main section.on{display:block}
 .strip b{display:block;margin-top:6px;font-size:15px;line-height:1.25}
 .quizcard{background:var(--sun);color:#22141f;border-radius:16px;padding:16px 18px;margin-top:16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .quizcard b{font-size:18px}
+.qbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 0 6px}.qbar i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.qstep{font-size:13px;margin:0 0 10px}
+.qz h2{margin-bottom:10px}
+.qopts{display:grid;gap:10px;margin-top:8px}.qopts.pick,.qopts.multi{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}.qopts.two{grid-template-columns:1fr 1fr;margin-top:16px}
+.qopt{min-height:64px;text-align:left;padding:14px 16px;font-weight:500;font-size:16px;line-height:1.4;border-radius:14px;background:var(--plum2);border:2px solid transparent;white-space:normal}
+.qopts.lines .qopt{font-family:Georgia,'Times New Roman',serif;font-style:italic;font-size:18px}
+.qopt:hover{border-color:var(--line)}.qopt.on{border-color:var(--plum);background:var(--plum);color:#fbf3f8}
+.qopt.yes{border-color:#2e7d4f;background:light-dark(#e3f3e9,#173b27)}.qopt.no{border-color:#b3261e;background:light-dark(#fbe4e2,#3d1715)}
+.qopts.two .qopt{text-align:center;font-weight:700}
+.qswipe{display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;align-items:center;margin-top:8px}.qswipe h3{font-size:22px;margin:0}
+.qtype{background:var(--plum);color:#fbf3f8;border-radius:18px;padding:22px 20px;margin-top:8px}.qtype h2{color:var(--sun);font-size:30px;margin:0 0 6px}.qtype p{margin:0;color:#f0dbe9;font-size:17px}
 .qchips{display:flex;flex-wrap:wrap;gap:6px}
 .qchips label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:38px;cursor:pointer}
 .qchips input{width:auto;min-height:0;margin:0}
@@ -687,6 +698,7 @@ function scoreFor(id,b,r){
   const pj=ratingsBy(other(r)).find(j=>j.bookId==id);
   if(pj&&pj.rating>=4){sc+=pj.rating==5?4:3;why.unshift(name(other(r))+' gave it '+pj.rating+'★')}
   if(pj&&pj.rating<=2)sc-=1;
+  if((P.wants||{})[id]){sc+=3;why.unshift(r==me?'You wanted to read this':name(r)+' wanted to read this')}
   if(b.dnf&&b.dnf[r+'Later'])sc-=2;
   if(b.rating&&b.rating.count>=20)sc+=Math.max(-2,Math.min(2,(b.rating.avg-3.8)*2.5));
   return {sc,why};
@@ -712,7 +724,11 @@ function renderNext(){
   $('#nxTitle').textContent=f=='both'?'What should you read together?':'What should '+(f==me?'you':name(f))+' read next?';
   $('#nxFor').hset=[[me,'For me'],[other(me),'For '+name(other(me))],['both','To read together']].map(([k,l])=>`<button class="chip ${f==k?'on':''}" data-act="nxfor" data-k="${k}">${esc(l)}</button>`).join('');
   const needQuiz=f=='both'?['a','b'].filter(r=>!prefs(r)):(prefs(f)?[]:[f]);
-  $('#nxQuiz').hset=needQuiz.length?`<div class="quizcard"><span style="flex:1 1 220px"><b>${needQuiz.includes(me)?'Tell us what you like':'Ask '+esc(name(needQuiz[0]))+' what they like'}</b><br>A one-minute quiz about genres and moods makes these picks much better.</span><button class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="quiz" data-k="${needQuiz.includes(me)?me:needQuiz[0]}">${needQuiz.includes(me)?'Take the quiz':'Fill it in for them'}</button></div>`:'';
+  const newQuiz=!needQuiz.length&&f==me&&prefs(me)&&!prefs(me).type&&ls.get('shelf.newquiz')!=='no';
+  const pp=prefs(other(me)),canGuess=!needQuiz.length&&!newQuiz&&prefs(me)&&prefs(me).type&&pp&&pp.type&&pp.quiz&&!((prefs(me).guessed||{})[other(me)])&&ls.get('shelf.guessnag')!=='no';
+  $('#nxQuiz').hset=needQuiz.length?`<div class="quizcard"><span style="flex:1 1 220px"><b>${needQuiz.includes(me)?'Tell us what you like':'Ask '+esc(name(needQuiz[0]))+' what they like'}</b><br>Eight quick questions and a few of your own books make these picks much better.</span><button class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="quiz" data-k="${needQuiz.includes(me)?me:needQuiz[0]}">${needQuiz.includes(me)?'Take the quiz':'Answer for them'}</button></div>`
+    :newQuiz?`<div class="quizcard"><span style="flex:1 1 220px"><b>New: the taste quiz</b><br>Eight quick questions and a few of your own books. Find out what kind of reader you are.</span><button class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="quiz" data-k="${me}">Take the quiz</button><button class="ghost" style="color:#22141f" data-act="quiznag" data-k="newquiz">Not now</button></div>`
+    :canGuess?`<div class="quizcard"><span style="flex:1 1 220px"><b>How well do you know ${esc(name(other(me)))}’s taste?</b><br>Guess what they picked in their quiz.</span><button class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="qguess">Play</button><button class="ghost" style="color:#22141f" data-act="quiznag" data-k="guessnag">Not now</button></div>`:'';
   $('#nxMood').hset=[['','Anything'],...MOODS.map(m=>[m,m[0].toUpperCase()+m.slice(1)])].map(([k,l])=>`<button class="chip ${nx.mood==k?'on':''}" data-act="nxmood" data-k="${k}">${esc(l)}</button>`).join('')+`<button class="chip ${nx.top?'on':''}" data-act="nxtop">★ 4+ rated</button>`;
   const ps=picks();
   $('#nxPicks').hset=ps.slice(0,3).map(({id,b,why})=>`<div class="pk">${spine(b)}<div><h3>${esc(b.title)}</h3><div class="muted">${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}</div>${b.rating?`<div style="margin-top:4px">${rStars(b)}</div>`:''}
@@ -755,8 +771,151 @@ function snooze(id){
   const f=nxFor();for(const r of (f=='both'?['a','b']:[f])){const P={...(prefs(r)||{})};P.snoozed={...(P.snoozed||{}),[id]:Date.now()+30*864e5};put('meta/prefs_'+r,P)}
   toast('Hidden from picks for a month');
 }
-// The taste quiz
+// ---- The taste quiz: opening lines, this-or-that, a few of your own books, then your reader type ----
+// Each answer quietly adds to mood (m) and genre (g) scores; the results fill in the same
+// genres / moods / avoid / length that the picks have always used.
+const QUIZ=[
+  {id:'open1',kind:'lines',q:'Which book would you keep reading?',hint:'Go with your gut.',opts:[
+    {t:'“The lighthouse keeper had been dead for three days before anyone thought to climb the stairs.”',m:{mysterious:2,dark:1,gripping:1},g:{mystery:2,crime:1}},
+    {t:'“Every summer, the bakery on Fern Street smelled of cardamom and second chances.”',m:{cosy:2,emotional:1,romantic:1},g:{romance:1,'literary fiction':1}}]},
+  {id:'open2',kind:'lines',q:'And between these two?',opts:[
+    {t:'“The dragon had slept beneath the city for nine hundred years, and this morning it rolled over.”',m:{adventurous:2,funny:1},g:{fantasy:3}},
+    {t:'“My mother kept every letter she was ever sent, except the one that mattered.”',m:{thoughtful:2,emotional:2},g:{'literary fiction':2,'historical fiction':1}}]},
+  {id:'open3',kind:'lines',q:'One more pair of first lines.',opts:[
+    {t:'“The ship’s computer woke Captain Rao with a polite apology: they were four light years off course.”',m:{adventurous:2,gripping:1,funny:1},g:{'science fiction':3}},
+    {t:'“Nobody had ever seen the guest in room 14 leave the Hartwell Hotel, and now he wanted breakfast.”',m:{funny:2,mysterious:1,cosy:1},g:{humour:2,mystery:1}}]},
+  {id:'rain',kind:'pick',q:'A rainy Sunday afternoon. You reach for…',opts:[
+    {t:'A twisty whodunnit',m:{mysterious:2,gripping:2},g:{mystery:2,crime:2}},
+    {t:'A big, sweeping love story',m:{romantic:2,emotional:1},g:{romance:2,'historical fiction':1}}]},
+  {id:'train',kind:'pick',q:'A long train journey. What’s in your bag?',opts:[
+    {t:'Something true: a biography or a history',m:{informative:3},g:{history:2,biography:2,'non fiction':1}},
+    {t:'A page-turner I won’t be able to put down',m:{gripping:3},g:{thriller:2,crime:1}},
+    {t:'A classic I’ve always meant to read',m:{thoughtful:2},g:{classics:2,'literary fiction':1}},
+    {t:'Something that’ll make me laugh out loud',m:{funny:3},g:{humour:2}}]},
+  {id:'dark',kind:'pick',q:'Lights off, the house creaking. Do you want…',opts:[
+    {t:'To be properly scared',m:{dark:3},g:{horror:3}},
+    {t:'Something comforting, with a cup of tea',m:{cosy:3},g:{}}]},
+  {id:'length',kind:'pick',q:'Your ideal book is…',opts:[
+    {t:'A weekend read',len:'short'},{t:'A week-long companion',len:'any'},{t:'A doorstop you can live inside for a month',len:'long'}]},
+  {id:'nope',kind:'multi',q:'Would any of these put you off a book?',hint:'Tap any that apply, or none.',opts:[
+    {t:'Lots of violence or gore',m:{dark:-3},avoid:['horror','true crime']},
+    {t:'A sad ending',m:{emotional:-2}},
+    {t:'Too much romance',m:{romantic:-3},avoid:['romance']},
+    {t:'A slow start',m:{thoughtful:-1,gripping:1}}]},
+];
+const TYPES={
+  mysterious:['The Midnight Sleuth','You like a puzzle and a good twist, and you don’t mind a body or two.'],
+  dark:['The Candlelit Gothic','Shadows, chills and stories that linger after the lights go out.'],
+  cosy:['The Teapot Reader','Warm, gentle books that feel like a blanket and a cup of tea.'],
+  funny:['The Laughing Bookworm','You read to grin, snort, and read bits out loud to whoever’s nearby.'],
+  gripping:['The One-More-Chapter','Late nights and cliffhangers: you can’t put a good one down.'],
+  thoughtful:['The Quiet Thinker','Beautiful sentences and big ideas, savoured slowly.'],
+  adventurous:['The World Hopper','Dragons, starships and far-off lands: the bigger the world, the better.'],
+  romantic:['The Hopeless Romantic','Longing looks, slow burns and happy-ever-afters.'],
+  informative:['The Curious Mind','Real lives, true stories, and facts you’ll tell people at dinner.'],
+  emotional:['The Big-Hearted Reader','Books that make you feel everything. Tissues at the ready.'],
+};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):'';
+const typeOf=P=>P&&P.type&&TYPES[P.type]?TYPES[P.type]:null;
+
+// Turn answers (and books swiped) into the preferences the picks use.
+function quizResult(ans,swipes,old){
+  const M={},G={},avoid=new Set();let len='any';
+  const add=(o,k,v)=>{o[k]=(o[k]||0)+v};
+  for(const q of QUIZ){const a=ans[q.id];if(a==null)continue;
+    for(const i of (Array.isArray(a)?a:[a])){const o=q.opts[i];if(!o)continue;
+      for(const [k,v] of Object.entries(o.m||{}))add(M,k,v);
+      for(const [k,v] of Object.entries(o.g||{}))add(G,gkey(k),v);
+      (o.avoid||[]).forEach(x=>avoid.add(gkey(x)));if(o.len)len=o.len}}
+  for(const [id,v] of Object.entries(swipes||{})){const b=S.books.get(id);if(!b)continue;const w=v=='want'?1:-1;
+    (b.tags||[]).forEach(t=>add(G,gkey(t),w));moodsOf(b).forEach(m=>add(M,m,w))}
+  const moods=Object.entries(M).filter(([,v])=>v>=2).sort((x,y)=>y[1]-x[1]).map(([k])=>k).slice(0,4);
+  const genres=Object.entries(G).filter(([k,v])=>v>=2&&!avoid.has(k)).sort((x,y)=>y[1]-x[1]).map(([k])=>k).slice(0,6);
+  Object.entries(G).filter(([,v])=>v<=-2).forEach(([k])=>avoid.add(k));
+  const top=Object.entries(M).sort((x,y)=>y[1]-x[1]).map(([k])=>k).filter(k=>TYPES[k]);
+  const wants={...(old.wants||{})},snoozed={...(old.snoozed||{})};
+  for(const [id,v] of Object.entries(swipes||{})){if(v=='want')wants[id]=1;else{delete wants[id];snoozed[id]=Date.now()+180*864e5}}
+  return {...old,genres,moods,avoid:[...avoid],length:len,type:top[0]||'thoughtful',type2:top[1]||'',quiz:{ans,at:Date.now()},wants,snoozed,at:Date.now()};
+}
+function quizSteps(r){
+  const pool=[...S.books.entries()].filter(([id,b])=>!isRead(b,r)&&!isDnf(b,r)&&!['a','b'].some(x=>S.current[x]&&S.current[x].bookId==id));
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  return {qs:QUIZ,swipe:pool.slice(0,8).map(([id])=>id)};
+}
 function quiz(r){
+  const old=prefs(r)||{},st={r,i:0,ans:{},swipes:{},...quizSteps(r)};
+  const total=st.qs.length+(st.swipe.length?1:0);
+  const who=r==me?'you':name(r);
+  const bar=n=>`<div class="qbar"><i style="width:${Math.round(100*n/total)}%"></i></div><p class="muted qstep">${n<total?`Question ${n+1} of ${total}`:''}${r!=me?` · answering for ${esc(name(r))}`:''}</p>`;
+  const render=()=>{
+    if(st.i<st.qs.length){const q=st.qs[st.i],multi=q.kind=='multi',sel=st.ans[q.id]||[];
+      open(`<form class="qz">${bar(st.i)}<h2>${esc(q.q)}</h2>${q.hint?`<p class="muted" style="margin-top:0">${esc(q.hint)}</p>`:''}
+        <div class="qopts ${q.kind}">${q.opts.map((o,i)=>`<button type="button" class="qopt ${multi&&sel.includes(i)?'on':''}" data-qi="${i}">${esc(o.t)}</button>`).join('')}</div>
+        <div class="dacts">${st.i?'<button type="button" data-qback>Back</button>':'<button type="button" data-act="close">Cancel</button>'}${multi?`<button type="button" class="pri" data-qnext>${sel.length?'Next':'None of these'}</button>`:''}</div></form>`);
+      dlg.querySelectorAll('[data-qi]').forEach(b=>b.onclick=()=>{const i=+b.dataset.qi;
+        if(multi){const s=new Set(st.ans[q.id]||[]);s.has(i)?s.delete(i):s.add(i);st.ans[q.id]=[...s];render()}
+        else{st.ans[q.id]=i;st.i++;render()}});
+    }else if(st.i==st.qs.length&&st.swipe.length){
+      const left=st.swipe.filter(id=>!(id in st.swipes)),id=left[0],b=id&&S.books.get(id);
+      if(!b){st.i++;return render()}
+      open(`<form class="qz">${bar(st.qs.length)}<h2>Last round: your own shelves</h2><p class="muted" style="margin-top:0">${r==me?'Books you haven’t read yet.':'Books '+esc(name(r))+' hasn’t read yet.'} ${st.swipe.length-left.length+1} of ${st.swipe.length}.</p>
+        <div class="qswipe">${spine(b,130)}<div><h3>${esc(b.title)}</h3><p class="muted" style="margin:2px 0 0">${esc(b.author||'')}</p><div class="why">${[...(b.tags||[]).slice(0,2),...moodsOf(b).slice(0,2)].map(x=>`<span>${esc(x)}</span>`).join('')}</div></div></div>
+        <div class="qopts two"><button type="button" class="qopt" data-sw="no">Not for ${r==me?'me':'them'}</button><button type="button" class="qopt yes" data-sw="want">Want to read</button></div>
+        <div class="dacts"><button type="button" data-qback>Back</button><button type="button" class="ghost" data-sw="skip">Not sure</button><button type="button" data-qdone>Finish</button></div></form>`);
+      dlg.querySelectorAll('[data-sw]').forEach(x=>x.onclick=()=>{st.swipes[id]=x.dataset.sw;render()});
+      dlg.querySelector('[data-qdone]').onclick=()=>{st.i++;render()};
+    }else{
+      const sw=Object.fromEntries(Object.entries(st.swipes).filter(([,v])=>v!='skip'));
+      const P=quizResult(st.ans,sw,old);put('meta/prefs_'+r,P);showType(r,P,true);return;
+    }
+    const back=dlg.querySelector('[data-qback]');if(back)back.onclick=()=>{if(st.i==st.qs.length&&Object.keys(st.swipes).length){delete st.swipes[st.swipe.filter(id=>id in st.swipes).pop()]}else st.i=Math.max(0,st.i-1);render()};
+    const nx=dlg.querySelector('[data-qnext]');if(nx)nx.onclick=()=>{if(!st.ans[st.qs[st.i].id])st.ans[st.qs[st.i].id]=[];st.i++;render()};
+  };
+  render();
+}
+// Where the two of you agree and differ.
+function overlap(){
+  const A=prefs('a'),B=prefs('b');if(!A||!B||!A.type||!B.type)return null;
+  const both=[...new Set([...A.moods.filter(m=>B.moods.includes(m)),...A.genres.filter(g=>B.genres.includes(g))])];
+  const split=[...new Set([...A.genres.filter(g=>(B.avoid||[]).includes(g)),...B.genres.filter(g=>(A.avoid||[]).includes(g)),
+    ...A.moods.filter(m=>!B.moods.includes(m)&&(QUIZ.find(q=>q.id=='nope').opts.some((o,i)=>(B.quiz?.ans?.nope||[]).includes(i)&&(o.m||{})[m]<0))),
+    ...B.moods.filter(m=>!A.moods.includes(m)&&(QUIZ.find(q=>q.id=='nope').opts.some((o,i)=>(A.quiz?.ans?.nope||[]).includes(i)&&(o.m||{})[m]<0)))])];
+  return {both,split};
+}
+function overlapHtml(){const o=overlap();if(!o)return '';
+  return `<p style="margin:12px 0 0">${o.both.length?`<b>You both love</b> ${esc(o.both.slice(0,4).join(', '))}.`:'<b>Opposites!</b> Your tastes hardly overlap, so “To read together” has its work cut out.'}${o.split.length?` <b>You split on</b> ${esc(o.split.slice(0,3).join(', '))}.`:''}</p>`}
+function showType(r,P,fresh){
+  const T=typeOf(P);if(!T)return;const p=other(r),pp=prefs(p),canGuess=r==me&&pp&&pp.quiz&&pp.type;
+  open(`<form class="qz">${fresh?'<div class="qbar"><i style="width:100%"></i></div>':''}<p class="muted" style="margin:6px 0 0">${r==me?'You are…':esc(name(r))+' is…'}</p>
+    <div class="qtype"><h2>${esc(T[0])}</h2><p>${esc(T[1])}${P.type2&&TYPES[P.type2]?` With a ${esc(P.type2)} streak.`:''}</p></div>
+    <div class="why" style="margin-top:12px">${[...P.moods,...P.genres].slice(0,7).map(x=>`<span>${esc(cap(x))}</span>`).join('')}</div>
+    ${P.avoid&&P.avoid.length?`<p class="muted" style="font-size:14px;margin:10px 0 0">Steering clear of ${esc(P.avoid.slice(0,3).join(', '))}.</p>`:''}
+    ${overlapHtml()}
+    ${canGuess?`<div class="quizcard" style="margin-top:16px"><span style="flex:1 1 200px"><b>How well do you know ${esc(name(p))}?</b><br>Guess what they picked in their quiz.</span><button type="button" class="pri" style="background:#22141f;color:#fff;border-color:#22141f" data-act="qguess">Play</button></div>`:(r==me&&!(pp&&pp.type)?`<p class="muted" style="font-size:14px;margin:14px 0 0">Once ${esc(name(p))} has taken the quiz too, you can see where your tastes overlap, and guess each other’s answers.</p>`:'')}
+    <div class="dacts"><button type="button" class="ghost l" data-act="quizfine" data-k="${r}">Fine-tune</button><button type="button" class="pri" data-act="${fresh?'qpicks':'close'}" data-k="${r}">${fresh?'See '+(r==me?'my':'their')+' picks':'Done'}</button></div></form>`);
+  if(fresh)toast('Picks are tuned to '+(r==me?'you':name(r))+' now');
+}
+// Guess your partner's answers.
+function guessGame(){
+  const p=other(me),P=prefs(p);if(!P||!P.quiz)return;
+  const qs=QUIZ.filter(q=>q.kind!='multi'&&P.quiz.ans[q.id]!=null);let i=0,right=0;
+  const render=(reveal)=>{
+    if(i>=qs.length){
+      const mine={...(prefs(me)||{})};mine.guessed={...(mine.guessed||{}),[p]:{score:right,of:qs.length,at:Date.now()}};put('meta/prefs_'+me,mine);
+      const pc=right/qs.length,line=pc==1?'Perfect score. You really do know them.':pc>=.7?'Very good. You know their taste.':pc>=.4?'Not bad. A few surprises in there.':'Plenty still to discover!';
+      open(`<form class="qz"><h2>You know ${esc(name(p))}’s taste</h2><div class="qtype"><h2 style="font-size:56px;margin:0">${right}/${qs.length}</h2><p>${line}</p></div>${overlapHtml()}<div class="dacts"><button type="button" class="pri" data-act="close">Done</button></div></form>`);return}
+    const q=qs[i],theirs=P.quiz.ans[q.id];
+    open(`<form class="qz"><div class="qbar"><i style="width:${Math.round(100*i/qs.length)}%"></i></div><p class="muted qstep">What did ${esc(name(p))} pick? ${i+1} of ${qs.length}</p><h2>${esc(q.q)}</h2>
+      <div class="qopts ${q.kind}">${q.opts.map((o,k)=>`<button type="button" class="qopt ${reveal!=null&&k==theirs?'yes':''} ${reveal!=null&&k==reveal&&k!=theirs?'no':''}" data-gi="${k}" ${reveal!=null?'disabled':''}>${esc(o.t)}</button>`).join('')}</div>
+      ${reveal!=null?`<p style="font-weight:700;margin:12px 0 0">${reveal==theirs?'Right!':'Not quite. '+esc(name(p))+' picked the highlighted one.'}</p>`:''}
+      <div class="dacts"><button type="button" data-act="close">Stop</button>${reveal!=null?`<button type="button" class="pri" data-gnext>${i+1<qs.length?'Next':'See your score'}</button>`:''}</div></form>`);
+    dlg.querySelectorAll('[data-gi]').forEach(b=>b.onclick=()=>{const k=+b.dataset.gi;if(k==theirs)right++;render(k)});
+    const n=dlg.querySelector('[data-gnext]');if(n)n.onclick=()=>{i++;render()};
+  };
+  render();
+}
+// The old tick-boxes, kept as "Fine-tune" for anyone who wants to adjust by hand.
+function quizFine(r){
   const P=prefs(r)||{};const own=[...new Set([...S.books.values()].flatMap(b=>b.tags||[]).map(gkey))];
   const gs=[...new Set([...GENRES,...own])];
   const box=(nm,list,sel)=>`<div class="qchips">${list.map(x=>`<label><input type="checkbox" name="${nm}" value="${esc(x)}" ${(sel||[]).map(gkey).includes(gkey(x))?'checked':''}>${esc(x[0].toUpperCase()+x.slice(1))}</label>`).join('')}</div>`;
@@ -768,7 +927,7 @@ function quiz(r){
     <label for="qf">Favourite books or authors</label><textarea id="qf" name="fav" rows="2" placeholder="Optional, e.g. Hilary Mantel, The Shining">${esc(P.favourites||'')}</textarea>
     <div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
     put('meta/prefs_'+r,{...P,genres:f.getAll('genres'),avoid:f.getAll('avoid'),moods:f.getAll('moods'),length:f.get('length')||'any',favourites:String(f.get('fav')||'').trim().slice(0,400),at:Date.now()});
-    close();toast('Thanks! Picks are tuned to '+(r==me?'you':name(r))+' now.');
+    toast('Saved. Picks are tuned to '+(r==me?'you':name(r))+' now.');const np=prefs(r);if(typeOf(np))showType(r,np);else close();
   });
 }
 // Books to buy, suggested by the AI that's switched on
@@ -1402,7 +1561,7 @@ function renderSettings(){
   $('#setEnrich').hset=enriching?`<p style="margin:0"><b>${esc(enriching)}</b></p>`:(np+ng+nc+nm+nr?`<div class="kv"><b>${np}</b><span>missing a page count</span><b>${ng}</b><span>missing a genre</span><b>${nm}</b><span>without mood tags${aiAuto?'':' (needs AI for automatic lookups switched on)'}</span><b>${nr}</b><span>without a rating yet</span><b>${nc}</b><span>without a cover</span></div>`:'<p style="margin:0"><b>Every book has its page count, genre and cover.</b></p>');
   $('#setEnrichActs').hset=enriching||!(np+ng+nc+nr+(aiAuto?nm:0))?'':nE||nr?'<button class="pri" data-act="enrich">Fill in now</button>':'<button data-act="enrichagain">Try again now</button>';
   $('#kOn').setAttribute('aria-checked',String(S.display.kindle!==false));
-  $('#setTastes').hset=['a','b'].map(r=>{const P=prefs(r);return `<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}</b><br><span class="muted" style="font-size:14px">${P?esc([...(P.genres||[]).slice(0,4),...(P.moods||[]).slice(0,2)].join(', ')||'No favourites picked'):'Quiz not taken yet'}</span></span><button data-act="quiz" data-k="${r}">${P?'Change':'Take the quiz'}</button></div></div>`}).join('');
+  $('#setTastes').hset=['a','b'].map(r=>{const P=prefs(r),T=typeOf(P),g=(prefs(r)||{}).guessed||{};return `<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}</b>${T?` · <a href="#" data-act="qtype" data-k="${r}">${esc(T[0])}</a>`:''}<br><span class="muted" style="font-size:14px">${P?esc([...(P.moods||[]).slice(0,2),...(P.genres||[]).slice(0,4)].join(', ')||'No favourites picked'):'Quiz not taken yet'}${g[other(r)]?` · knows ${esc(name(other(r)))}’s taste ${g[other(r)].score}/${g[other(r)].of}`:''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${P?`<button class="ghost" data-act="quizfine" data-k="${r}">Fine-tune</button>`:''}<button data-act="quiz" data-k="${r}">${T?'Retake':'Take the quiz'}</button></span></div></div>`}).join('')+(overlap()?`<div class="card" style="margin-bottom:10px">${overlapHtml().replace('margin:12px 0 0','margin:0')}${prefs(me)&&prefs(me).type&&prefs(other(me))&&prefs(other(me)).quiz?`<div class="acts" style="margin-top:10px"><button data-act="qguess">Guess ${esc(name(other(me)))}’s answers</button></div>`:''}</div>`:'');
   $('#setImport').hset=['a','b'].map(r=>`<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}’s Goodreads</b>${S.meta['import_'+r]?`<br><span class="muted" style="font-size:14px">Imported ${esc(dshort(S.meta['import_'+r].at))}: ${S.meta['import_'+r].journal} books</span>`:''}</span><label class="chip" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600">Choose file<input type="file" accept=".csv,text/csv" data-gr="${r}" hidden></label></div></div>`).join('');
   const noc=[...S.books.entries()].filter(([,b])=>b.title&&!hasCover(b)).sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
   $('#setNoCover').hset=noc.length?`<p class="muted" style="margin-top:0">Take a photo of your copy and it’s used everywhere, including on the Kindle.</p><div class="rows">${noc.map(([id,b])=>`<div class="row" style="cursor:default">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author)}</span></span><button data-act="coverphoto" data-id="${esc(id)}">Photograph</button></div>`).join('')}</div>`:'<p class="muted" style="margin-top:0">Every book has a cover.</p>';
@@ -1527,6 +1686,11 @@ document.addEventListener('click',async e=>{
   else if(a=='nxstart')startPick(id);
   else if(a=='nxsnooze')snooze(id);
   else if(a=='quiz')quiz(k);
+  else if(a=='quizfine')quizFine(k);
+  else if(a=='qguess')guessGame();
+  else if(a=='qpicks'){close();nx.for=k==me?null:k;location.hash='#next';renderNext()}
+  else if(a=='qtype'){e.preventDefault();const P=prefs(k);if(typeOf(P))showType(k,P)}
+  else if(a=='quiznag'){ls.set('shelf.'+k,'no');renderNext()}
   else if(a=='nxbuy')suggestBuy();
   else if(a=='nxwish'||a=='nxnope'){const f=nxFor(),x=($('#nxBuy')._list||[])[+k];if(x){if(a=='nxwish'){put('wish/'+uid(),{title:x.title,author:x.author,pages:x.pages||null,tags:[],isbn:x.isbn||'',coverOl:x.coverOl||'',why:x.why||'',rating:x.rating||null,wantedBy:f,addedBy:me,source:'ai',addedAt:Date.now()});toast('Added to the wishlist')}else{const P={...(prefs(f)||{})};P.notForMe=[...(P.notForMe||[]),x.title].slice(-200);put('meta/prefs_'+f,P)}}}
   else if(a=='jy'){jYear=k;renderJournal()}

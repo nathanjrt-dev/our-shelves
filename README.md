@@ -115,6 +115,8 @@ When you move in together, the books move in too: two collections, one bookcase,
       <h3>Pick books for each other</h3>
       Recommend a book from the shelf to your partner and it shows up as their pick. When neither of you knows what's next, take the taste quiz, filter by mood or genre, and start with the unread books you already own.
       <ul>
+        <li>A taste quiz that tells you what kind of reader you are</li>
+        <li>Guess your partner's quiz answers to see how well you know their taste</li>
         <li>Couple stats and a shared reading goal for the year</li>
         <li>Star ratings from Hardcover</li>
       </ul>

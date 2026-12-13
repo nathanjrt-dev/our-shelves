@@ -4,6 +4,17 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.3.0 (13 December 2026)
+
+**New**
+- **A proper taste quiz.** Instead of ticking genres, you choose between opening lines, answer a few this-or-that questions, and say "want to read" or "not for me" to some of your own unread books. At the end you find out what kind of reader you are, such as *The Midnight Sleuth* or *The Teapot Reader*.
+- **Guess your partner's answers.** Once you've both taken the quiz, play a round guessing what the other picked, and see how well you know their taste.
+- **Where your tastes meet.** Settings and the quiz results show what you both love and where you split.
+- Books you said you want to read come up first in your picks, and ones that aren't for you are hidden from them for six months.
+- The old tick-boxes are still there as **Fine-tune**, in Settings and on your results.
+
+**To do when you update:** nothing. Your existing tastes keep working; Read next will invite you to try the new quiz.
+
 ## 1.2.0 (13 December 2026)
 
 **New**
