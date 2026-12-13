@@ -121,6 +121,19 @@ main section.on{display:block}
 .row{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:14px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-top:0;border-radius:0;width:100%;text-align:left;font-weight:400;min-height:56px}
 .row:hover{background:var(--plum2)}
 .sp{width:30px;height:44px;border-radius:2px;object-fit:cover;display:block}
+.bkv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:18px;align-items:start}
+.bkv .cv .sp{width:104px;height:156px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.bkv h2{margin:0 0 4px;font-size:26px;line-height:1.15}
+.bkv .by{color:var(--soft);font-size:17px;margin:0 0 8px}
+.bkmeta{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0}
+.bkmeta span{font-size:13px;font-weight:600;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.bkrate{margin:6px 0 0;font-size:15px}
+.bkwho{display:grid;gap:6px;margin:16px 0 0;padding:12px 14px;border-radius:12px;background:var(--plum2)}
+.bkwho div{display:flex;gap:10px;align-items:center;font-size:15px}
+.blurb{margin:16px 0 0;line-height:1.55;white-space:pre-line}
+.blurb.short{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.bksrc{font-size:13px;margin:6px 0 0}
+@media(max-width:420px){.bkv{grid-template-columns:84px minmax(0,1fr);gap:14px}.bkv .cv .sp{width:84px;height:126px}.bkv h2{font-size:22px}}
 .row b{display:block;font-weight:600}
 .row span.a{color:var(--soft);font-size:14px}
 .marks{display:flex;gap:4px}
@@ -626,7 +639,7 @@ function renderShelves(){
   const ow=$('#owned');
   if(q.length>2){ow.hset=list.length?`<div class="owned yes">Yes — you have ${list.length==1?'it':list.length+' matches'}.</div>`:`<div class="owned no">Not on your shelves (as far as the catalogue knows).</div>`}else ow.hset='';
   const cur=new Set(['a','b'].map(r=>S.current[r]&&S.current[r].bookId));
-  $('#rows').hset=list.slice(0,shelfLimit).map(([id,b])=>`<button class="row" data-act="edit" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${b.rating?rStars(b)+' · ':''}${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}${(b.tags||[]).length?' · '+esc(b.tags.join(', ')):''}</span></span><span class="marks">${['a','b'].map(r=>`<span class="mk ${isRead(b,r)?'on':''} ${S.current[r]&&S.current[r].bookId==id?'cur':''}" title="${esc(name(r))}${isRead(b,r)?' has read this':''}">${esc(init(r))}</span>`).join('')}</span></button>`).join('')||(S.books.size?'<p class="muted" style="padding:14px 0">Nothing matches.</p>':'<div class="empty" style="margin-top:14px"><h3>The shelves are empty</h3><p class="muted">Add books one at a time, photograph a shelf, or paste a list.</p></div>');
+  $('#rows').hset=list.slice(0,shelfLimit).map(([id,b])=>`<button class="row" data-act="view" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${b.rating?rStars(b)+' · ':''}${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}${(b.tags||[]).length?' · '+esc(b.tags.join(', ')):''}</span></span><span class="marks">${['a','b'].map(r=>`<span class="mk ${isRead(b,r)?'on':''} ${S.current[r]&&S.current[r].bookId==id?'cur':''}" title="${esc(name(r))}${isRead(b,r)?' has read this':''}">${esc(init(r))}</span>`).join('')}</span></button>`).join('')||(S.books.size?'<p class="muted" style="padding:14px 0">Nothing matches.</p>':'<div class="empty" style="margin-top:14px"><h3>The shelves are empty</h3><p class="muted">Add books one at a time, photograph a shelf, or paste a list.</p></div>');
   $('#rowsMore').hset=list.length>shelfLimit?`Showing ${shelfLimit} of ${list.length.toLocaleString()}. <button data-act="more">Show more</button>`:'';
 }
 
@@ -995,13 +1008,45 @@ function moodFields(b){
   <div class="qchips">${MOODS.map(m=>`<label><input type="checkbox" name="moods" value="${m}" ${has&&b.moods.includes(m)?'checked':''}>${m[0].toUpperCase()+m.slice(1)}</label>`).join('')}</div>
   <label for="fpace">Pace</label><select id="fpace" name="pace"><option value="">Not set</option>${['slow','medium','fast'].map(p=>`<option value="${p}" ${b.pace==p?'selected':''}>${p[0].toUpperCase()+p.slice(1)}</option>`).join('')}</select>`;
 }
+function viewBook(id){
+  const b=S.books.get(id);if(!b)return;
+  const src={google:'Google Books',openlibrary:'Open Library',hardcover:'Hardcover',manual:'added by you'};
+  const meta=[b.pages?b.pages+' pages':'',...(b.tags||[]),...moodsOf(b).map(m=>m[0].toUpperCase()+m.slice(1)),b.pace?b.pace[0].toUpperCase()+b.pace.slice(1)+' pace':'',b.isbn?'ISBN '+b.isbn:''].filter((m,i,all)=>m&&all.findIndex(x=>String(x).toLowerCase()==String(m).toLowerCase())==i);
+  const status=r=>{const c=S.current[r];
+    if(c&&c.bookId==id)return 'reading now'+(c.page?` · p. ${c.page}${b.pages?' of '+b.pages:''}`:'');
+    const j=[...S.journal.values()].filter(j=>j.reader==r&&(j.bookId==id||(!j.bookId&&norm(j.title)==norm(b.title)))).sort((x,y)=>String(y.finishedOn||'').localeCompare(String(x.finishedOn||'')))[0];
+    if(j&&j.status=='dnf')return 'didn’t finish'+(j.page?' · stopped at p. '+j.page:'');
+    if(isDnf(b,r))return 'didn’t finish';
+    if(isRead(b,r))return 'read'+(j&&j.finishedOn?' · '+fmtD(j.finishedOn):'')+(j&&j.rating?` · <span class="stars">${'★'.repeat(j.rating)}</span>`:'');
+    return '<span class="muted">not read yet</span>'};
+  const blurb=b.blurb?`<p class="blurb short" id="bkBlurb">${esc(b.blurb)}</p>${b.blurb.length>420?'<button type="button" class="ghost" style="padding:0;min-height:36px" data-act="blurbmore">Read more</button>':''}<p class="muted bksrc">${b.blurbSrc=='manual'?'Blurb added by you':'Blurb from '+esc(src[b.blurbSrc]||'the book databases')}</p>`
+    :`<p class="muted blurb" id="bkBlurb">${b.blurbTried&&Date.now()-b.blurbTried<30*864e5?'No blurb found in the book databases. You can add one with Edit.':'Looking for the blurb…'}</p>`;
+  const nc=noteCount(id);
+  open(`<form data-view="${esc(id)}"><div class="bkv"><div class="cv">${thumb(b)}</div><div><h2>${esc(b.title)}</h2><p class="by">${esc(b.author||'Unknown author')}</p>${b.rating&&b.rating.count?`<p class="bkrate"><span class="rt">★ ${esc(b.rating.avg.toFixed(1))}</span> <span class="muted" style="font-size:13px">from ${esc(b.rating.count.toLocaleString())} ratings on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${meta.length?`<div class="bkmeta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}</div></div>
+    <div class="bkwho">${['a','b'].map(r=>`<div><span class="mk ${isRead(b,r)?'on':''}">${esc(init(r))}</span><span><b>${esc(name(r))}</b> · ${status(r)}</span></div>`).join('')}</div>
+    ${blurb}
+    <div class="dacts" style="flex-wrap:wrap">${nc?`<button type="button" class="ghost l" data-act="notes" data-id="${esc(id)}">Notes (${nc})</button>`:''}<button type="button" data-act="close">Close</button><button type="button" class="pri" data-act="edit" data-id="${esc(id)}">Edit</button></div></form>`);
+  if(!b.blurb&&!(b.blurbTried&&Date.now()-b.blurbTried<30*864e5))fetchBlurb(id);
+}
+async function fetchBlurb(id){
+  const b=S.books.get(id);if(!b)return;
+  let d={found:false};
+  try{const r=await fetch('/api/blurb',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({title:b.title,author:b.author,isbn:b.isbn,coverIsbn:b.coverIsbn,isbnGuess:b.isbnGuess})});if(r.ok)d=await r.json();else return}catch(e){return}
+  const now=S.books.get(id);if(!now||now.blurb)return;
+  if(!d.found&&d.failed){const el=document.getElementById('bkBlurb');if(el)el.textContent='Couldn’t reach the book databases just now. It will try again next time you open this book.';return}
+  put('books/'+id,d.found?{...now,blurb:d.text,blurbSrc:d.src,blurbTried:Date.now()}:{...now,blurbTried:Date.now()});
+  const form=dlg.querySelector(`form[data-view="${CSS.escape(id)}"]`);
+  if(form&&ov.classList.contains('on'))viewBook(id);
+}
 function editBook(id){
   const b=S.books.get(id);if(!b)return;
-  open(`<form data-edit="${esc(id)}" data-old-isbn="${esc(b.isbn||'')}"><h2>Edit book</h2>${isbnBlock(b.isbn||'',b.isbn?'':'Got your own edition? Type its ISBN and tap Look up: its cover and page count replace the general ones.')}${b.rating&&b.rating.count?`<p style="margin:10px 0 0">${rStars(b)} <span class="muted" style="font-size:14px">average from ${esc(b.rating.count.toLocaleString())} readers on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${bookFields(b)}${moodFields(b)}${readBoxes(b)}<label>Cover</label><div class="acts" style="margin:0"><button type="button" data-act="coverphoto" data-id="${esc(id)}">${b.cover?'Retake cover photo':'Photograph the cover'}</button>${b.cover?`<button type="button" class="ghost" data-act="coverdel" data-id="${esc(id)}">Use the database cover</button>`:''}</div><label>Start reading</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<button type="button" data-act="startas" data-r="${r}" data-id="${esc(id)}">${esc(name(r))} is reading this</button>`).join('')}</div><div class="dacts"><button type="button" class="ghost l" data-act="del" data-id="${esc(id)}">Remove</button><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{const nb=parseBook(f,b);nb.isbn=String(f.get('isbn')||'').replace(/[^0-9Xx]/g,'');
-    if(nb.isbn!==(b.isbn||'')){for(const k of ['coverIsbn','coverOl','coverG','isbnGuess','enrich'])delete nb[k]}
+  open(`<form data-edit="${esc(id)}" data-old-isbn="${esc(b.isbn||'')}"><h2>Edit book</h2>${isbnBlock(b.isbn||'',b.isbn?'':'Got your own edition? Type its ISBN and tap Look up: its cover and page count replace the general ones.')}${b.rating&&b.rating.count?`<p style="margin:10px 0 0">${rStars(b)} <span class="muted" style="font-size:14px">average from ${esc(b.rating.count.toLocaleString())} readers on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${bookFields(b)}<label for="fbl">Blurb</label><textarea id="fbl" name="blurb" rows="5" placeholder="Found automatically from the book databases, or paste your own">${esc(b.blurb||'')}</textarea>${moodFields(b)}${readBoxes(b)}<label>Cover</label><div class="acts" style="margin:0"><button type="button" data-act="coverphoto" data-id="${esc(id)}">${b.cover?'Retake cover photo':'Photograph the cover'}</button>${b.cover?`<button type="button" class="ghost" data-act="coverdel" data-id="${esc(id)}">Use the database cover</button>`:''}</div><label>Start reading</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<button type="button" data-act="startas" data-r="${r}" data-id="${esc(id)}">${esc(name(r))} is reading this</button>`).join('')}</div><div class="dacts"><button type="button" class="ghost l" data-act="del" data-id="${esc(id)}">Remove</button><button type="button" data-act="view" data-id="${esc(id)}">Cancel</button><button class="pri">Save</button></div></form>`,f=>{const nb=parseBook(f,b);nb.isbn=String(f.get('isbn')||'').replace(/[^0-9Xx]/g,'');
+    const bl=String(f.get('blurb')||'').trim();
+    if(bl!==(b.blurb||'')){if(bl){nb.blurb=bl;nb.blurbSrc='manual'}else{delete nb.blurb;delete nb.blurbSrc;nb.blurbTried=Date.now()}}
+    if(nb.isbn!==(b.isbn||'')){for(const k of ['coverIsbn','coverOl','coverG','isbnGuess','enrich','blurbTried'])delete nb[k];if(nb.blurbSrc!=='manual'){delete nb.blurb;delete nb.blurbSrc}}
     const ms=f.getAll('moods'),pace=String(f.get('pace')||'');
     if(JSON.stringify(ms)!==JSON.stringify((b.moods||[]).filter(m=>MOODS.includes(m)))||pace!==(b.pace||'')){nb.moods=ms;nb.pace=pace;nb.moodsManual=true}
-    put('books/'+id,nb);close()});
+    put('books/'+id,nb);viewBook(id)});
 }
 function startReading(r,id){
   put('current/'+r,{bookId:id,page:null,startedAt:Date.now(),updatedAt:Date.now()});close();location.hash='#now';toast(name(r)+' is reading “'+S.books.get(id).title+'”');
@@ -1451,6 +1496,8 @@ document.addEventListener('click',async e=>{
   else if(a=='list')addList();
   else if(a=='photo')addPhoto();
   else if(a=='edit')editBook(id);
+  else if(a=='view')viewBook(id);
+  else if(a=='blurbmore'){$('#bkBlurb').classList.remove('short');el.remove()}
   else if(a=='del'){if(el.dataset.sure){if(S.books.get(id)?.cover)fetch('/api/bookcover/'+id,{method:'DELETE'});put('books/'+id,null);close();toast('Removed')}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
   else if(a=='sf'){shelfF=k;shelfLimit=150;renderShelves()}
   else if(a=='more'){shelfLimit+=300;renderShelves()}

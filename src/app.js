@@ -172,6 +172,14 @@ async function api(request, env, url, who, ctx) {
     return json(res);
   }
 
+  // A book's blurb, from the free book databases (and Hardcover, if a key is set). Never uses AI credit.
+  if (p[1] === 'blurb' && m === 'POST') {
+    const b = await request.json().catch(() => ({}));
+    if (!b || !String(b.title || '').trim()) return json({ error: 'Need a title' }, { status: 400 });
+    try { return json(await findBlurb(b, env, await getConfig(env, 'key_hardcover'))); }
+    catch (e) { console.log('blurb', e.message); return json({ found: false }); }
+  }
+
   // A photo of your own copy, used when the databases have no cover.
   if (p[1] === 'bookcover' && p[2] && ID_RE.test(p[2])) {
     const name = 'cover:' + p[2];
@@ -666,6 +674,65 @@ async function googleCoverOk(id) {
     const r = await fetch(googleCoverUrl(id));
     return r.ok && (r.headers.get('content-type') || '').startsWith('image/jpeg') && (await r.arrayBuffer()).byteLength > 3000;
   } catch { return false; }
+}
+
+// ---------- Blurbs ----------
+// Turns a database description into plain text: no HTML, no "([source][1])" links, sensible length.
+function blurbText(raw) {
+  let t = typeof raw === 'object' && raw ? raw.value : raw;
+  t = String(t || '')
+    .replace(/<\s*br\s*\/?>|<\/p>/gi, '\n').replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+    .replace(/\[([^\]]+)\]\[\d+\]/g, '$1').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')   // markdown links
+    .replace(/\n\s*-{3,}[\s\S]*$/, '')            // Open Library "----------" + "Also contained in" lists
+    .replace(/\(\s*(source|from)\s*:?[^)]*\)\s*$/i, '')
+    .replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+  if (t.length < 40) return '';
+  if (t.length > 2500) t = t.slice(0, 2500).replace(/\s+\S*$/, '') + '…';
+  return t;
+}
+async function findBlurb(b, env, hcKey) {
+  const title = String(b.title || '').trim(), author = String(b.author || '').trim();
+  const surname = author && !/^various$/i.test(author) ? author.split(',')[0].trim().split(/\s+/).pop() : '';
+  const isbn = String(b.isbn || b.coverIsbn || b.isbnGuess || '').replace(/[^0-9Xx]/g, '');
+  const key = env.GOOGLE_BOOKS_KEY ? `&key=${env.GOOGLE_BOOKS_KEY}` : '';
+  const found = (text, src) => (text = blurbText(text)) ? { found: true, text, src } : null;
+  let r, tried = 0, failed = 0;
+  // 1. Google Books, by ISBN and then by title and author: usually the publisher's own blurb.
+  tried++;
+  try {
+    if (/^\d{10,13}$/.test(isbn)) {
+      const v = (await getJson(`https://www.googleapis.com/books/v1/volumes?q=isbn:${isbn}${key}`))?.items?.[0]?.volumeInfo;
+      if ((r = found(v?.description, 'google'))) return r;
+    }
+    const q = encodeURIComponent(`intitle:${title}${surname ? ' inauthor:' + surname : ''}`);
+    const d = await getJson(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5${key}`);
+    for (const it of d?.items || []) {
+      const v = it.volumeInfo || {};
+      if (sameBook(v.title, (v.authors || []).join(' '), title, surname) && (r = found(v.description, 'google'))) return r;
+    }
+  } catch (e) { failed++; console.log('blurb google', e.message); }
+  // 2. Open Library: the work's description.
+  tried++;
+  try {
+    let work = '';
+    if (/^\d{10,13}$/.test(isbn)) work = (await getJson(`https://openlibrary.org/isbn/${isbn}.json`))?.works?.[0]?.key || '';
+    if (!work) {
+      const d = await getJson(`https://openlibrary.org/search.json?title=${encodeURIComponent(title)}${surname ? `&author=${encodeURIComponent(surname)}` : ''}&fields=key,title,author_name&limit=5`);
+      work = (d?.docs || []).find(x => sameBook(x.title, (x.author_name || []).join(' '), title, surname))?.key || '';
+    }
+    if (work && (r = found((await getJson(`https://openlibrary.org${work}.json`))?.description, 'openlibrary'))) return r;
+  } catch (e) { failed++; console.log('blurb openlibrary', e.message); }
+  // 3. Hardcover, if you've added a key.
+  if (hcKey) {
+    tried++;
+    try {
+      const hits = (await hcSearch(hcKey, `${title} ${surname}`.trim(), 5)).filter(h => sameBook(h.title, (h.author_names || []).join(' '), title, surname));
+      for (const h of hits) if ((r = found(h.description, 'hardcover'))) return r;
+    } catch (e) { failed++; console.log('blurb hardcover', e.message); }
+  }
+  // "failed" means nothing could be reached, so it's worth trying again later.
+  return { found: false, failed: failed === tried };
 }
 
 // ---------- Ratings: Hardcover first, Open Library to fill gaps ----------
