@@ -486,7 +486,11 @@ function status(k){
 }
 
 async function refreshCfg(){try{const r=await fetch('/api/config',{cache:'no-store'});if(r.ok){CFG=await r.json();$('#photoBtn').hidden=!CFG.identify;showVer()}}catch(e){}autoMe();renderAll()}
-function showVer(){if(CFG&&CFG.version)$('#appVer').innerHTML=`Our shelves ${esc(CFG.version)} · <a href="https://github.com/nathanjrt-dev/our-shelves/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new</a>`}
+let LATEST=null;
+function showVer(){if(!(CFG&&CFG.version))return;
+  const gh='https://github.com/nathanjrt-dev/our-shelves';
+  $('#appVer').innerHTML=(LATEST&&LATEST.newer?`<span class="card" style="display:block;text-align:left;margin-bottom:12px;color:var(--ink)"><b>Version ${esc(LATEST.latest)} is available.</b> <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">See what’s new</a> and <a href="${gh}#updating" target="_blank" rel="noopener">how to update</a>.</span>`:'')+`Our shelves ${esc(CFG.version)} · <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new</a>`}
+async function checkLatest(){if(LATEST)return showVer();try{const r=await fetch('/api/latest',{cache:'no-store'});if(r.ok){LATEST=await r.json();showVer()}}catch(e){}}
 /* ---- sign-in, first-run setup, invites and devices (built-in sign-in mode) ---- */
 let AUTH={mode:'access'};
 async function authStatus(){try{const r=await fetch('/api/auth/status',{cache:'no-store'});if(r.ok)AUTH=await r.json()}catch(e){}return AUTH}
@@ -1478,7 +1482,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 
 /* ---- routing ---- */
 const TABS=['now','shelves','next','wish','shop','journal','kindle','settings'];
-function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'now';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==t));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab==t));$('#gear').classList.toggle('on',t=='settings');if(t=='settings'){loadAi();loadHc();authStatus().then(renderAuthCard)}if(t=='kindle'){drawKindle();kStatus();Promise.all(['a','b'].map(r=>{const c=S.current[r];return loadCover(c&&S.books.get(c.bookId))})).then(drawKindle)}}
+function route(){const h=location.hash.slice(1),t=TABS.includes(h)?h:'now';document.querySelectorAll('main section').forEach(s=>s.classList.toggle('on',s.id==t));document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.tab==t));$('#gear').classList.toggle('on',t=='settings');if(t=='settings'){loadAi();loadHc();authStatus().then(renderAuthCard);checkLatest()}if(t=='kindle'){drawKindle();kStatus();Promise.all(['a','b'].map(r=>{const c=S.current[r];return loadCover(c&&S.books.get(c.bookId))})).then(drawKindle)}}
 window.addEventListener('hashchange',route);
 
 function renderAll(){

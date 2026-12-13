@@ -1,8 +1,15 @@
 # What's new in Our Shelves
 
-Each version lists what changed, and anything you need to do when you update. To be told when a new version comes out, click **Watch → Custom → Releases** at the top of the [GitHub page](https://github.com/nathanjrt-dev/our-shelves). The version you're running is shown at the bottom of **Settings** in the app.
+Each version lists what changed, and anything you need to do when you update. The version you're running is shown at the bottom of **Settings** in the app, and Settings tells you when a newer one is out.
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
+
+## 1.2.0 (13 December 2026)
+
+**New**
+- **"A new version is available."** Settings now tells you when there's a newer version, with links to what's new and how to update. Your server checks for the latest version number on GitHub at most twice a day; nothing about you or your library is sent.
+
+**To do when you update:** nothing.
 
 ## 1.1.0 (13 December 2026)
 

@@ -305,12 +305,13 @@ To use it again, switch it on in Settings, then choose **KUAL → Our shelves �
 - Passwords are stored salted and hashed. Sign-in cookies can be revoked with **Sign out other devices**.
 - Book lookups go to Open Library and Google Books, and to your AI provider if you add one. Only book titles and ISBNs are sent.
 - AI and Hardcover keys stay on your server and are never sent to phones.
+- Twice a day at most, your server checks this repository for a newer version number. Nothing about you or your library is sent.
 
 ## Updating and backups
 
 ### Updating
 
-To be told when a new version comes out, click **Watch → Custom → Releases** at the top of this page. Each release lists what's new and anything you need to do; the full list is in [CHANGELOG.md](CHANGELOG.md). The version you're running is shown at the bottom of **Settings** in the app.
+The version you're running is shown at the bottom of **Settings** in the app. When a newer version is out, Settings says so there too, with links to what's new and how to update. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version and anything you need to do.
 
 - **Cloudflare button:** the button made your own copy of this repository on your GitHub account, and Cloudflare redeploys whenever that copy changes. To update, download the latest code (**Code → Download ZIP** on this page) and upload the files to your copy on GitHub with **Add file → Upload files**. Don't replace `wrangler.jsonc` in your copy: Cloudflare saved your database's details in it.
 - **Render:** in the Render dashboard, open your service and choose **Manual Deploy → Deploy latest commit**.
@@ -361,7 +362,7 @@ Switch off **Settings → Shelf Kindle** in the app first, then see [Getting the
 - `server/node.mjs` runs the same server on Node.js with SQLite, for Docker and other hosts.
 - `kindle/extensions/ourshelves` is the Kindle add-on. After changing it, run `npm run build:kindle` to rebuild the downloadable kit.
 - `docs/images` holds the illustrations in this README, and `docs/screenshots` the screenshots.
-- Releasing a new version: change the number in `src/version.js` and `package.json`, add an entry to `CHANGELOG.md`, push, then tag it (`git tag v1.2.0 && git push origin v1.2.0`) and publish a GitHub Release with the changelog entry as its notes.
+- Releasing a new version: change the number in `src/version.js` and `package.json`, add an entry to `CHANGELOG.md`, and push to `main`. Every copy of the app reads `src/version.js` on GitHub to tell people a newer version is out, so change it last.
 - Local development: put `SETUP_CODE=anything` in `.dev.vars`, then run `npx wrangler dev`, or `npm start` for the Node version.
 
 Licence: [MIT](LICENSE).

@@ -174,6 +174,21 @@ async function api(request, env, url, who, ctx) {
     return json(res);
   }
 
+  // Is there a newer version on GitHub? Checked at most twice a day; only the version number is fetched.
+  if (p[1] === 'latest' && m === 'GET') {
+    let cache = {};
+    try { cache = JSON.parse(await getConfig(env, 'latest_version') || '{}'); } catch {}
+    if (!cache.at || Date.now() - cache.at > 12 * 3600e3) {
+      try {
+        const r = await fetch('https://raw.githubusercontent.com/nathanjrt-dev/our-shelves/main/src/version.js', { headers: { 'user-agent': 'OurShelves/' + VERSION }, signal: AbortSignal.timeout(8000) });
+        const v = r.ok && (await r.text()).match(/VERSION\s*=\s*'(\d+\.\d+\.\d+)'/);
+        cache = { v: v ? v[1] : cache.v || '', at: Date.now() };
+        await setConfig(env, 'latest_version', JSON.stringify(cache));
+      } catch (e) { console.log('version check', e.message); }
+    }
+    return json({ current: VERSION, latest: cache.v || '', newer: !!cache.v && newerVersion(cache.v, VERSION) });
+  }
+
   // A book's blurb, from the free book databases (and Hardcover, if a key is set). Never uses AI credit.
   if (p[1] === 'blurb' && m === 'POST') {
     const b = await request.json().catch(() => ({}));
@@ -676,6 +691,13 @@ async function googleCoverOk(id) {
     const r = await fetch(googleCoverUrl(id));
     return r.ok && (r.headers.get('content-type') || '').startsWith('image/jpeg') && (await r.arrayBuffer()).byteLength > 3000;
   } catch { return false; }
+}
+
+// True when version a (e.g. "1.10.0") is later than version b.
+function newerVersion(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0);
+  return false;
 }
 
 // ---------- Blurbs ----------
