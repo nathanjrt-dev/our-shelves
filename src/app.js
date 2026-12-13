@@ -101,6 +101,103 @@ async function api(request, env, url, who, ctx) {
     return json(out, { headers: { etag: tag } });
   }
 
+  // ---------- Backup and restore ----------
+  // A backup holds everything in the library, plus photos of your own covers, so one file is enough
+  // to move servers. The other person's secret gift ideas are included too, but sealed (encoded, not
+  // readable at a glance) so opening the file doesn't spoil a surprise. This is not encryption.
+  // Sign-in details are never included; AI and Hardcover keys only if asked for.
+  if (p[1] === 'backup' && m === 'GET') {
+    const { results } = await env.DB.prepare('SELECT kind, id, data FROM items').all();
+    const items = { books: {}, journal: {}, current: {}, meta: {}, wish: {}, gift: {}, note: {} };
+    for (const r of results) { try { items[r.kind][r.id] = JSON.parse(r.data); } catch {} }
+    const rd = items.meta.readers || {}, me = (who.email || '').toLowerCase();
+    const mine = r => reader ? r === reader : (!rd['email_' + r] || rd['email_' + r].toLowerCase() === me);
+    const sealed = {};
+    for (const [id, g] of Object.entries(items.gift)) if (!(g.by === 'a' || g.by === 'b')) delete items.gift[id]; else if (!mine(g.by)) { sealed[id] = g; delete items.gift[id]; }
+    const sealedGifts = Object.keys(sealed).length ? btoa(unescape(encodeURIComponent(JSON.stringify(sealed)))).split('').reverse().join('') : '';
+    const blobs = [];
+    const { results: br } = await env.DB.prepare("SELECT name, data, etag FROM blobs WHERE name LIKE 'cover:%'").all();
+    for (const b of br) { const u8 = new Uint8Array(b.data); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); blobs.push({ name: b.name, type: b.etag, data: btoa(s) }); }
+    const config = {};
+    if (url.searchParams.get('keys') === '1') {
+      const { results: cr } = await env.DB.prepare("SELECT k, v FROM config WHERE k = 'ai' OR k LIKE 'key_%'").all();
+      for (const c of cr) config[c.k] = c.v;
+    }
+    const body = { format: 'our-shelves-backup', formatVersion: 1, appVersion: VERSION, exportedAt: new Date().toISOString(), exportedBy: reader || '', items, sealedGifts, sealedGiftCount: Object.keys(sealed).length, blobs, config };
+    const day = new Date().toISOString().slice(0, 10);
+    return new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'content-disposition': `attachment; filename="our-shelves-backup-${day}.json"`, 'cache-control': 'no-store' } });
+  }
+  if (p[1] === 'restore' && m === 'POST') {
+    let body; try { body = await request.json(); } catch { return json({ error: 'That isn’t an Our Shelves backup file.' }, { status: 400 }); }
+    if (!body || body.format !== 'our-shelves-backup' || !body.items) return json({ error: 'That isn’t an Our Shelves backup file.' }, { status: 400 });
+    const now = Date.now(), stmts = [], counts = {};
+    if (typeof body.sealedGifts === 'string' && body.sealedGifts) {
+      try { const g = JSON.parse(decodeURIComponent(escape(atob(body.sealedGifts.split('').reverse().join(''))))); body.items.gift = { ...(body.items.gift || {}), ...g }; } catch { return json({ error: 'Part of that backup file is damaged.' }, { status: 400 }); }
+    }
+    for (const kind of KINDS) {
+      for (const [id, data] of Object.entries(body.items[kind] || {})) {
+        if (!ID_RE.test(id) || !data || typeof data !== 'object' || Array.isArray(data)) continue;
+        if (kind === 'meta' && id === 'readers') continue; // this copy keeps its own names and sign-in
+        if (kind === 'gift' && !(data.by === 'a' || data.by === 'b')) continue;
+        const text = JSON.stringify(data); if (text.length > MAX_ITEM) continue;
+        stmts.push(env.DB.prepare('INSERT INTO items (kind, id, data, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(kind, id) DO UPDATE SET data = ?3, updated_at = ?4').bind(kind, id, text, now));
+        counts[kind] = (counts[kind] || 0) + 1;
+      }
+    }
+    for (const b of Array.isArray(body.blobs) ? body.blobs : []) {
+      if (!/^cover:[A-Za-z0-9_-]{1,64}$/.test(b?.name || '') || typeof b.data !== 'string') continue;
+      let bin; try { bin = Uint8Array.from(atob(b.data), c => c.charCodeAt(0)); } catch { continue; }
+      if (bin.length > 600_000) continue;
+      stmts.push(env.DB.prepare('INSERT INTO blobs (name, data, etag, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(name) DO UPDATE SET data = ?2, etag = ?3, updated_at = ?4').bind(b.name, bin.buffer, String(b.type || 'image/jpeg').slice(0, 40), now));
+      counts.photos = (counts.photos || 0) + 1;
+    }
+    for (const [k, v] of Object.entries(body.config || {})) {
+      if ((k === 'ai' || /^key_[a-z]{2,20}$/.test(k)) && typeof v === 'string' && v.length < 5000) { stmts.push(env.DB.prepare('INSERT INTO config (k, v) VALUES (?1, ?2) ON CONFLICT(k) DO UPDATE SET v = ?2').bind(k, v)); counts.keys = (counts.keys || 0) + 1; }
+    }
+    if (!stmts.length) return json({ error: 'There was nothing to restore in that file.' }, { status: 400 });
+    stmts.push(bumpRev(env));
+    for (let i = 0; i < stmts.length; i += 80) await env.DB.batch(stmts.slice(i, i + 80));
+    return json({ ok: true, counts });
+  }
+
+  // ---------- Merging two records of the same edition ----------
+  // Everything that pointed at the dropped records (journal entries, notes, what you're reading)
+  // is moved to the one that's kept. Done here because the phone may not edit the other person's notes.
+  if (p[1] === 'merge' && m === 'POST') {
+    let q; try { q = await request.json(); } catch { return json({ error: 'Not JSON' }, { status: 400 }); }
+    const keep = String(q.keep || ''), drop = (Array.isArray(q.drop) ? q.drop : []).map(String).filter(id => ID_RE.test(id) && id !== keep).slice(0, 10);
+    if (!ID_RE.test(keep) || !drop.length) return json({ error: 'Nothing to merge' }, { status: 400 });
+    const get = async (kind, id) => { const r = await env.DB.prepare('SELECT data FROM items WHERE kind = ?1 AND id = ?2').bind(kind, id).first(); return r ? JSON.parse(r.data) : null; };
+    const k = await get('books', keep); if (!k) return json({ error: 'That book has gone' }, { status: 404 });
+    let copies = Math.max(1, parseInt(k.copies) || 1);
+    const stmts = [], now = Date.now(), put = (kind, id, d) => stmts.push(env.DB.prepare('INSERT INTO items (kind, id, data, updated_at) VALUES (?1, ?2, ?3, ?4) ON CONFLICT(kind, id) DO UPDATE SET data = ?3, updated_at = ?4').bind(kind, id, JSON.stringify(d), now));
+    for (const id of drop) {
+      const d = await get('books', id); if (!d) continue;
+      copies += Math.max(1, parseInt(d.copies) || 1);
+      for (const f of ['pages', 'isbn', 'isbnGuess', 'cover', 'coverIsbn', 'coverOl', 'coverG', 'coverX', 'blurb', 'blurbSrc', 'rating', 'loc', 'owner', 'from', 'moods', 'pace', 'work']) if (k[f] == null && d[f] != null) k[f] = d[f];
+      k.tags = [...new Set([...(k.tags || []), ...(d.tags || [])])].slice(0, 6);
+      k.readBy = { a: !!(k.readBy?.a || d.readBy?.a), b: !!(k.readBy?.b || d.readBy?.b) };
+      if (d.dnf) k.dnf = { ...(d.dnf || {}), ...(k.dnf || {}) };
+      if (d.addedAt && (!k.addedAt || d.addedAt < k.addedAt)) k.addedAt = d.addedAt;
+      stmts.push(env.DB.prepare("DELETE FROM items WHERE kind = 'books' AND id = ?1").bind(id));
+    }
+    k.copies = copies > 1 ? Math.min(20, copies) : undefined;
+    put('books', keep, k);
+    const { results } = await env.DB.prepare("SELECT kind, id, data FROM items WHERE kind IN ('journal','note','current','meta')").all();
+    for (const r of results) {
+      let d; try { d = JSON.parse(r.data); } catch { continue; }
+      if ((r.kind === 'journal' || r.kind === 'note' || r.kind === 'current') && drop.includes(d.bookId)) { d.bookId = keep; put(r.kind, r.id, d); }
+      else if (r.kind === 'meta' && /^prefs_[ab]$/.test(r.id)) {
+        let ch = false;
+        for (const f of ['wants', 'snoozed']) for (const id of drop) if (d[f] && id in d[f]) { d[f][keep] = d[f][keep] || d[f][id]; delete d[f][id]; ch = true; }
+        if (ch) put('meta', r.id, d);
+      }
+    }
+    stmts.push(bumpRev(env));
+    await env.DB.batch(stmts);
+    return json({ ok: true, copies });
+  }
+
   // Many items at once (used by the Goodreads import).
   if (p[1] === 'bulk' && m === 'PUT') {
     let body; try { body = await request.json(); } catch { return json({ error: 'Not JSON' }, { status: 400 }); }

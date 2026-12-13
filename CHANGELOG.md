@@ -4,6 +4,19 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.5.0 (13 December 2026)
+
+**New**
+- **Where is it?** Each book can have a room and a shelf (1 = top). When you photograph a shelf, choose the room and check each shelf's number, as the photo may only show part of the bookcase. Searching for a book tells you where it is. Rename or merge rooms in Settings.
+- **Whose copy?** Mark a book as yours, your partner's or ours, and note where it came from ("Gift from Mum, Christmas 2019").
+- **Copies and editions.** Settings and the Shelves tab point out books that look like duplicates. Merge copies of the same edition into one (counted as 2 copies, with reading history and notes kept), link different editions and look each one up by its ISBN, or say they're not the same book.
+- **Filters on Shelves**: by room, shelf, genre, mood, length and whose copy, combined with the existing views.
+- **Backup and export.** Download your whole library as one backup file and restore it on any copy of Our Shelves, for safekeeping or to move to a new server. It includes both of your secret gift ideas; your partner's are sealed in the file so it won't spoil a surprise. Also download your books and reading journal as spreadsheets.
+- **Keeping your page up to date.** If your bookmark hasn't moved for a couple of days, Now reading asks where you're up to, with one-tap pages and a guess based on how fast you've been reading. It also tells you when your partner has left notes further on. The page dialog has +5, +10, +20 and +50 buttons.
+- Read next won't suggest a book you've already read in another edition.
+
+**To do when you update:** nothing.
+
 ## 1.4.0 (13 December 2026)
 
 **Better at finding covers**

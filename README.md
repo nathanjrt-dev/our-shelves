@@ -70,6 +70,8 @@ When you move in together, the books move in too: two collections, one bookcase,
         <li>Scan ISBN barcodes one at a time or in a batch</li>
         <li>Import your Goodreads history, one reader each</li>
         <li>Pick the exact edition you own by its ISBN</li>
+        <li>Remember which room and shelf each book is on, and whose copy it is</li>
+        <li>Spot duplicates: merge copies, or link different editions</li>
         <li>Missing details fill themselves in quietly in the background</li>
       </ul>
     </td>
@@ -254,6 +256,14 @@ Scan the ISBN barcode on the back of a book, or use batch scanning to add a run 
 
 Export your Goodreads library as a CSV file and import it in Settings. Do it once for each of you, so your read history stays yours.
 
+### Rooms, shelves and whose copy
+
+When you photograph a shelf, choose the room and check each shelf's number, counting from the top: a photo may only show part of a bookcase. You can also set a book's room and shelf, whose copy it is and where it came from when you edit it. Searching for a book tells you where it is, and **Filter** on the Shelves tab narrows the list by room, shelf, genre, mood, length or owner.
+
+### Duplicates, copies and editions
+
+If two books look the same, the Shelves tab says so. Choose **Copies of the same edition** to merge them into one book counted as two copies, **Different editions** to keep them separate but linked (and look each one up by its ISBN), or **Not the same book**.
+
 ### Pick the exact edition
 
 Got the paperback but it found the hardback? Enter the ISBN from your copy and the book switches to that edition.
@@ -320,7 +330,15 @@ The version you're running is shown at the bottom of **Settings** in the app. Wh
 - **Docker:** `git pull && docker compose up -d --build`
 - **Command line:** download the new version into the same folder and run `npm run setup`.
 
-### Backups
+### Backups and moving to a new server
+
+In the app, go to **Settings → Backup and export → Download a backup**. The file holds your whole library, including photos of your own covers; passwords are never included, and AI and Hardcover keys only if you tick the box. To move to a new server, set up the new copy, then choose **Restore from a backup** there.
+
+One backup holds everything, including both of your secret gift ideas. Your partner's are sealed in the file so opening it won't spoil a surprise; after a restore, each list only appears on its owner's phone again. Set up the new copy with the same person first, so reading history stays under the right names.
+
+You can also download your books and reading journal as spreadsheets from the same place.
+
+Other ways to keep a copy:
 
 - **Cloudflare:** from the project folder on your computer, run `npx wrangler d1 export our-shelves --remote --output backup.sql`. You can also find the database under **Storage & Databases → D1** in the Cloudflare dashboard.
 - **Docker and Node:** copy the `data` folder.

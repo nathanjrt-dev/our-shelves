@@ -133,6 +133,16 @@ main section.on{display:block}
 .blurb{margin:16px 0 0;line-height:1.55;white-space:pre-line}
 .blurb.short{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
 .bksrc{font-size:13px;margin:6px 0 0}
+.bkplace{margin:14px 0 0}.bkplace p{margin:2px 0}
+.fsec{font-size:18px;margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+.shfpanel{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:10px 0 4px;padding:12px;border-radius:14px;background:var(--plum2)}.shfpanel label{margin:0;font-size:14px}.shfpanel select{margin-top:4px}
+.dupbar{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--plum2);border-radius:12px;padding:8px 8px 8px 14px;margin:10px 0}
+.dupl{display:grid;gap:10px;margin:10px 0}.dupc{display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:center;padding:10px;border-radius:12px;border:1px solid var(--line)}
+.dupopts{display:grid;gap:8px;margin-top:6px}.dupopts button{text-align:left;padding:12px 14px;min-height:60px;border-radius:12px;background:var(--plum2);border:2px solid transparent}.dupopts button:hover{border-color:var(--line)}.dupopts b{display:block}.dupopts span{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.edrow{padding:10px 0;border-bottom:1px solid var(--line)}
+.nudge{margin:12px 0 4px;padding:12px 14px;border-radius:12px;background:var(--plum2);font-size:15px}.nudge .acts button{min-height:40px}
+.qsteps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.qsteps button{min-height:38px;border-radius:99px;padding:0 14px}
+.shhead{display:flex;gap:8px;align-items:center}.shhead input{width:4.5em;min-height:38px;padding:4px 8px}
 @media(max-width:420px){.bkv{grid-template-columns:84px minmax(0,1fr);gap:14px}.bkv .cv .sp{width:84px;height:126px}.bkv h2{font-size:22px}}
 .row b{display:block;font-weight:600}
 .row span.a{color:var(--soft);font-size:14px}
@@ -156,6 +166,8 @@ main section.on{display:block}
   </div>
   <div id="owned"></div>
   <div class="chips" id="shelfChips"></div>
+  <div id="shelfFilt"></div>
+  <div id="dupBar"></div>
   <div class="rows" id="rows"></div>
   <p class="muted" id="rowsMore"></p>
 </section>
@@ -331,6 +343,15 @@ code{background:var(--plum2);padding:2px 6px;border-radius:6px;overflow-wrap:any
   <h3>Import from Goodreads</h3>
   <p class="muted" style="margin-top:0">On Goodreads (on a computer): My Books → Import and export → Export library, then download the file. Import it here for whoever it belongs to: their ratings, reviews and finished books go into the journal and help Read next.</p>
   <div id="setImport"></div>
+  <h3>Rooms and shelves</h3>
+  <div id="setRooms"></div>
+  <h3>Backup and export</h3>
+  <div class="card"><p style="margin:0 0 8px">Download a copy of your whole library: books, journal, notes, wishlist, tastes and cover photos. Use it to keep a safe copy, or to move to a new server: set up the new copy, then restore the file there.</p>
+    <p class="muted" style="font-size:14px;margin:0 0 8px">One backup holds everything, including both of your secret gift ideas. Your partner’s are sealed in the file, so opening it won’t spoil a surprise, and they only reappear on their phone after a restore. Passwords are never included.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;font-weight:500;margin:8px 0"><input type="checkbox" id="bkKeys" style="width:22px;min-height:22px;margin-top:2px"> Include the AI and Hardcover keys <span class="muted" style="font-weight:400">(keep the file private if you do)</span></label>
+    <div class="acts"><button class="pri" data-act="bkup">Download a backup</button><label class="chip" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600">Restore from a backup<input type="file" id="restoreFile" accept=".json,application/json" hidden></label></div>
+    <p class="muted" style="font-size:14px;margin:12px 0 6px">Spreadsheets, to open in Excel, Numbers or Google Sheets:</p>
+    <div class="acts" style="margin:0"><button data-act="csvbooks">Books (.csv)</button><button data-act="csvjournal">Reading journal (.csv)</button></div></div>
   <h3>Shelf Kindle</h3>
   <div class="card"><div class="swrow"><span><b>Use a Kindle as a shelf display</b><br><span class="muted" style="font-size:14px">Shows what you’re each reading on an old Kindle. How it looks is on the <a href="#kindle">Kindle tab</a>.</span></span><button class="sw" role="switch" id="kOn" data-act="kindleon" aria-label="Use a Kindle as a shelf display"></button></div></div>
   <p class="muted" id="appVer" style="font-size:14px;margin-top:28px;text-align:center"></p>
@@ -623,6 +644,18 @@ const thumb=b=>coverUrl(b)?`<img class="sp" src="${coverUrl(b)}" alt="" loading=
 const isRead=(b,r)=>!!(b.readBy&&b.readBy[r]);
 
 /* ---- now ---- */
+/* ---- keeping your page up to date: quick steps, a guess from your pace, and a nudge ---- */
+function paceOf(r){const c=S.current[r];if(!c||!c.page||!c.startedAt||!c.updatedAt)return 0;const d=(c.updatedAt-c.startedAt)/864e5;return d<0.5?0:Math.max(5,Math.min(120,c.page/d))}
+function guessPage(r){const c=S.current[r],b=c&&S.books.get(c.bookId);if(!c||!c.page||!c.updatedAt)return 0;const v=paceOf(r);if(!v)return 0;let g=c.page+Math.round(v*(Date.now()-c.updatedAt)/864e5/5)*5;if(b&&b.pages)g=Math.min(g,b.pages-1);return g>c.page?g:0}
+const notesAhead=(id,r)=>notesOn(id).filter(([,n])=>n.by!==r&&!unlockedFor(n,r)).length;
+function pageNudge(r){
+  const c=S.current[r];if(r!==me||!c||!c.bookId)return '';
+  const days=c.updatedAt?Math.floor((Date.now()-c.updatedAt)/864e5):0,ahead=notesAhead(c.bookId,r),g=guessPage(r);
+  const stale=days>=2||(!c.page&&c.startedAt&&Date.now()-c.startedAt>864e5);
+  if(!stale&&!ahead)return '';
+  const steps=c.page?[10,25,50].map(n=>`<button data-act="pgstep" data-r="${r}" data-k="${c.page+n}">p. ${c.page+n}</button>`).join(''):'';
+  return `<div class="nudge">${ahead?`<p style="margin:0 0 4px">✎ <b>${esc(name(other(r)))} has left ${ahead==1?'a note':ahead+' notes'} further on.</b> ${ahead==1?'It appears':'They appear'} when your bookmark reaches ${ahead==1?'its':'their'} page.</p>`:''}${stale?`<p style="margin:0 0 6px">${c.page?`Still on page ${c.page}? That was ${days==1?'yesterday':days+' days ago'}.`:'Where are you up to?'}</p><div class="acts" style="margin:0">${g?`<button class="pri" data-act="pgstep" data-r="${r}" data-k="${g}">About p. ${g}</button>`:''}${steps}<button class="ghost" data-act="page" data-r="${r}">Another page</button></div>`:''}</div>`;
+}
 function renderNow(){
   $('#nowCards').hset=['a','b'].map(r=>{
     const c=S.current[r],b=c&&c.bookId&&S.books.get(c.bookId);
@@ -633,7 +666,7 @@ function renderNow(){
       ${c.page&&b.pages?`<div class="bar"><i style="width:${pct}%"></i></div>`:'<div style="height:12px"></div>'}
       <div><b>${esc(pg)}</b>${c.page&&b.pages?` <span class="muted">· ${pct}%</span>`:''}</div>
       <div class="muted" style="font-size:14px">${c.updatedAt?'Updated '+ago(c.updatedAt):''}</div>
-      ${r==me?noteBadge(c.bookId):''}
+      ${r==me?noteBadge(c.bookId):''}${pageNudge(r)}
       <div class="acts"><button class="pri" data-act="page" data-r="${r}">Update page</button><button data-act="finish" data-r="${r}">Finished it</button>${r==me?`<button data-act="notes" data-id="${esc(c.bookId)}">Notes${noteCount(c.bookId)?' ('+noteCount(c.bookId)+')':''}</button>`:''}<button class="ghost" data-act="dnf" data-r="${r}">Stopped reading</button><button class="ghost" data-act="choose" data-r="${r}">Switch book</button></div></div>${c.page?'<span class="ribbon"></span>':''}</div>`;
   }).join('');
   const y=String(new Date().getFullYear());
@@ -646,19 +679,22 @@ function renderNow(){
 let shelfF='all',shelfLimit=150;
 const SHELF_F=()=>[['all','Everything'],['ua','Unread by '+name('a')],['ub','Unread by '+name('b')],['un','Unread by both'],['rb','Read by both'],['recent','Recently added'],['top','Highest rated']];
 function renderShelves(){
-  $('#shelfChips').hset=SHELF_F().map(([k,l])=>`<button class="chip ${shelfF==k?'on':''}" data-act="sf" data-k="${k}">${esc(l)}</button>`).join('');
+  const nAct=Object.values(shf).filter(Boolean).length;
+  $('#shelfChips').hset=SHELF_F().map(([k,l])=>`<button class="chip ${shelfF==k?'on':''}" data-act="sf" data-k="${k}">${esc(l)}</button>`).join('')+`<button class="chip ${shfOpen?'on':''}" data-act="shfopen" aria-expanded="${shfOpen}">Filter${nAct?' ('+nAct+')':''} ▾</button>`;
+  renderShelfFilters();renderDupBar();
   const q=norm($('#q').value);
   let list=[...S.books.entries()];
   if(q)list=list.filter(([,b])=>norm(b.title+' '+b.author).includes(q)||norm(b.author).includes(q));
   const f={ua:b=>!isRead(b,'a'),ub:b=>!isRead(b,'b'),un:b=>!isRead(b,'a')&&!isRead(b,'b'),rb:b=>isRead(b,'a')&&isRead(b,'b')}[shelfF];
   if(f)list=list.filter(([,b])=>f(b));
+  if(Object.values(shf).some(Boolean))list=list.filter(([,b])=>shfMatch(b));
   if(shelfF=='recent')list.sort((x,y)=>(y[1].addedAt||0)-(x[1].addedAt||0));
   else if(shelfF=='top')list=list.filter(([,b])=>b.rating&&b.rating.count).sort((x,y)=>(y[1].rating.avg-x[1].rating.avg)||(y[1].rating.count-x[1].rating.count));
   else list.sort((x,y)=>norm(x[1].author.split(' ').pop()).localeCompare(norm(y[1].author.split(' ').pop()))||norm(x[1].title).localeCompare(norm(y[1].title)));
   const ow=$('#owned');
-  if(q.length>2){ow.hset=list.length?`<div class="owned yes">Yes — you have ${list.length==1?'it':list.length+' matches'}.</div>`:`<div class="owned no">Not on your shelves (as far as the catalogue knows).</div>`}else ow.hset='';
+  if(q.length>2){ow.hset=list.length?`<div class="owned yes">Yes — you have ${list.length==1?'it'+(locText(list[0][1])?': '+esc(locText(list[0][1])):''):list.length+' matches'}.</div>`:`<div class="owned no">Not on your shelves (as far as the catalogue knows).</div>`}else ow.hset='';
   const cur=new Set(['a','b'].map(r=>S.current[r]&&S.current[r].bookId));
-  $('#rows').hset=list.slice(0,shelfLimit).map(([id,b])=>`<button class="row" data-act="view" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${b.rating?rStars(b)+' · ':''}${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}${(b.tags||[]).length?' · '+esc(b.tags.join(', ')):''}</span></span><span class="marks">${['a','b'].map(r=>`<span class="mk ${isRead(b,r)?'on':''} ${S.current[r]&&S.current[r].bookId==id?'cur':''}" title="${esc(name(r))}${isRead(b,r)?' has read this':''}">${esc(init(r))}</span>`).join('')}</span></button>`).join('')||(S.books.size?'<p class="muted" style="padding:14px 0">Nothing matches.</p>':'<div class="empty" style="margin-top:14px"><h3>The shelves are empty</h3><p class="muted">Add books one at a time, photograph a shelf, or paste a list.</p></div>');
+  $('#rows').hset=list.slice(0,shelfLimit).map(([id,b])=>`<button class="row" data-act="view" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${b.rating?rStars(b)+' · ':''}${esc(b.author)}${b.pages?' · '+b.pages+' pp':''}${(b.tags||[]).length?' · '+esc(b.tags.join(', ')):''}${copiesOf(b)>1?' · ×'+copiesOf(b):''}${locText(b)?'<br>'+esc(locText(b)):''}</span></span><span class="marks">${['a','b'].map(r=>`<span class="mk ${isRead(b,r)?'on':''} ${S.current[r]&&S.current[r].bookId==id?'cur':''}" title="${esc(name(r))}${isRead(b,r)?' has read this':''}">${esc(init(r))}</span>`).join('')}</span></button>`).join('')||(S.books.size?'<p class="muted" style="padding:14px 0">Nothing matches.</p>':'<div class="empty" style="margin-top:14px"><h3>The shelves are empty</h3><p class="muted">Add books one at a time, photograph a shelf, or paste a list.</p></div>');
   $('#rowsMore').hset=list.length>shelfLimit?`Showing ${shelfLimit} of ${list.length.toLocaleString()}. <button data-act="more">Show more</button>`:'';
 }
 
@@ -707,6 +743,7 @@ function scoreFor(id,b,r){
 }
 function eligible(id,b,r){
   if(isRead(b,r)||isDnf(b,r))return false;
+  if(b.work&&editionsOf(id).some(([,x])=>isRead(x,r)||isDnf(x,r)))return false;
   if(['a','b'].some(x=>S.current[x]&&S.current[x].bookId==id))return false;
   const until=(prefs(r)?.snoozed||{})[id];if(until&&until>Date.now())return false;
   if(nx.mood&&!moodsOf(b).includes(nx.mood))return false;
@@ -718,7 +755,7 @@ function picks(){
   return [...S.books.entries()].filter(([id,b])=>rs.every(r=>eligible(id,b,r))).map(([id,b])=>{
     const parts=rs.map(r=>scoreFor(id,b,r));
     return {id,b,sc:parts.reduce((s,x)=>s+x.sc,0)+Math.random()*0.8,why:[...new Set(parts.flatMap(x=>x.why))].slice(0,2)}
-  }).sort((x,y)=>y.sc-x.sc);
+  }).sort((x,y)=>y.sc-x.sc).filter((p,i,all)=>!p.b.work||all.findIndex(q=>q.b.work==p.b.work)==i);
 }
 function renderNext(){
   if(!$('#nxPicks'))return;
@@ -1161,10 +1198,151 @@ const parseBook=(f,old={})=>({...old,title:String(f.get('title')).trim(),author:
 const dupOf=(t,a)=>[...S.books.entries()].find(([,b])=>norm(b.title)==norm(t)&&(!a||!b.author||norm(b.author)==norm(a)));
 
 const isbnBlock=(v='',m='')=>`<label for="fi">ISBN (from the back cover)</label><div style="display:flex;gap:8px"><input id="fi" name="isbn" inputmode="numeric" placeholder="978…" value="${esc(v)}"><button type="button" data-act="isbn">Look up</button></div><p class="muted" id="isbnMsg" style="margin:4px 0 0">${esc(m)}</p>`;
+/* ---- where each book lives, whose copy it is, and copies/editions ---- */
+const ROOMS=()=>[...new Set([...S.books.values()].map(b=>b.loc&&b.loc.room).filter(Boolean))].sort((x,y)=>x.localeCompare(y));
+const locText=b=>b&&b.loc&&(b.loc.room||b.loc.shelf)?[b.loc.room,b.loc.shelf?'shelf '+b.loc.shelf:''].filter(Boolean).join(', '):'';
+const ownerText=b=>b.owner=='both'?'Ours':b.owner=='a'||b.owner=='b'?name(b.owner)+'’s copy':'';
+const copiesOf=b=>Math.max(1,parseInt(b&&b.copies)||1);
+const editionsOf=id=>{const b=S.books.get(id);return b&&b.work?[...S.books.entries()].filter(([i,x])=>i!==id&&x.work==b.work):[]};
+const roomList=()=>`<datalist id="roomList">${ROOMS().map(r=>`<option value="${esc(r)}">`).join('')}</datalist>`;
+const copyFields=(b={})=>`<h3 class="fsec">On your shelves</h3><div class="g2"><div><label for="fr">Room</label><input id="fr" name="room" list="roomList" placeholder="e.g. Living room" maxlength="60" value="${esc(b.loc&&b.loc.room||'')}">${roomList()}</div><div><label for="fs">Shelf <span class="muted" style="font-weight:400">(1 = top)</span></label><input id="fs" name="shelf" type="number" inputmode="numeric" min="1" max="30" value="${esc(b.loc&&b.loc.shelf||'')}"></div></div>
+  <label>Whose copy?</label><div class="qchips">${[['a',name('a')+'’s'],['b',name('b')+'’s'],['both','Ours'],['','Not set']].map(([k,l])=>`<label><input type="radio" name="owner" value="${k}" ${(b.owner||'')==k?'checked':''}>${esc(l)}</label>`).join('')}</div>
+  <div class="g2"><div><label for="ffr">Where it came from</label><input id="ffr" name="from" maxlength="200" placeholder="e.g. Gift from Mum, Christmas 2019" value="${esc(b.from||'')}"></div><div><label for="fc">Copies of this edition</label><input id="fc" name="copies" type="number" min="1" max="20" inputmode="numeric" value="${copiesOf(b)}"></div></div>`;
+function parseCopy(f,nb){
+  const room=String(f.get('room')||'').trim().slice(0,60),shelf=Math.min(30,parseInt(f.get('shelf'))||0)||null;
+  if(room||shelf)nb.loc={room,shelf};else delete nb.loc;
+  const o=String(f.get('owner')||'');if(['a','b','both'].includes(o))nb.owner=o;else delete nb.owner;
+  const fr=String(f.get('from')||'').trim().slice(0,200);if(fr)nb.from=fr;else delete nb.from;
+  const c=Math.min(20,parseInt(f.get('copies'))||1);if(c>1)nb.copies=c;else delete nb.copies;
+  return nb;
+}
+
+/* ---- Shelves filters ---- */
+let shf={room:'',shelf:'',genre:'',mood:'',len:'',owner:''},shfOpen=false;
+const SHF_LEN=[['short','Short (under 250 pages)'],['mid','Medium (250–450)'],['long','Long (over 450)']];
+function shfMatch(b){
+  if(shf.room&&(shf.room=='-'?!!(b.loc&&b.loc.room):!(b.loc&&b.loc.room==shf.room)))return false;
+  if(shf.shelf&&!(b.loc&&String(b.loc.shelf||'')==shf.shelf))return false;
+  if(shf.genre&&!(b.tags||[]).map(gkey).includes(shf.genre))return false;
+  if(shf.mood&&!moodsOf(b).includes(shf.mood))return false;
+  const p=b.pages||0;
+  if(shf.len&&!(shf.len=='short'?p&&p<250:shf.len=='mid'?p>=250&&p<=450:p>450))return false;
+  if(shf.owner&&(shf.owner=='-'?!!b.owner:b.owner!==shf.owner))return false;
+  return true;
+}
+const shfLabel={room:v=>v=='-'?'No room set':v,shelf:v=>'Shelf '+v,genre:v=>cap(v),mood:v=>cap(v),len:v=>(SHF_LEN.find(x=>x[0]==v)||['',''])[1].replace(/ \(.*/,''),owner:v=>v=='-'?'Owner not set':v=='both'?'Ours':name(v)+'’s'};
+function renderShelfFilters(){
+  const act=Object.entries(shf).filter(([,v])=>v);
+  const bs=[...S.books.values()];
+  const opt=(k,list,lbl)=>`<label>${lbl}<select data-shf="${k}"><option value="">Any</option>${list.map(([v,l])=>`<option value="${esc(v)}" ${shf[k]==v?'selected':''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const shelves=[...new Set(bs.filter(b=>b.loc&&b.loc.shelf&&(!shf.room||shf.room=='-'||b.loc.room==shf.room)).map(b=>b.loc.shelf))].sort((x,y)=>x-y);
+  const genres=[...new Set(bs.flatMap(b=>(b.tags||[]).map(gkey)))].sort();
+  $('#shelfFilt').hset=(act.length?`<div class="chips" style="margin-top:8px">${act.map(([k,v])=>`<button class="chip on" data-act="shfx" data-k="${k}" aria-label="Remove filter">${esc(shfLabel[k](v))} ✕</button>`).join('')}<button class="chip ghost" data-act="shfclear">Clear all</button></div>`:'')
+    +(shfOpen?`<div class="shfpanel">${opt('room',[...ROOMS().map(r=>[r,r]),['-','No room set']],'Room')}${opt('shelf',shelves.map(s=>[String(s),'Shelf '+s]),'Shelf')}${opt('genre',genres.map(g=>[g,cap(g)]),'Genre')}${opt('mood',MOODS.map(m=>[m,cap(m)]),'Mood')}${opt('len',SHF_LEN,'Length')}${opt('owner',[['a',name('a')+'’s'],['b',name('b')+'’s'],['both','Ours'],['-','Not set']],'Whose copy')}</div>`:'');
+}
+document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-shf]');if(!s)return;shf[s.dataset.shf]=s.value;if(s.dataset.shf=='room')shf.shelf='';shelfLimit=150;renderShelves()});
+
+/* ---- duplicates ---- */
+const dupKey=b=>{const a=norm(b.author||'').split(' ').pop()||'';return (titleVariants0(b.title)||norm(b.title))+'|'+a};
+function titleVariants0(t){return norm(String(t||'').replace(/\([^)]*\)|\[[^\]]*\]/g,' ')).replace(/^(the|a|an) /,'')}
+function dupGroups(){
+  const ign=(S.meta.dupes&&S.meta.dupes.ignore)||{},g=new Map();
+  for(const [id,b] of S.books.entries()){if(!b.title)continue;const k=dupKey(b);if(!g.has(k))g.set(k,[]);g.get(k).push(id)}
+  return [...g.values()].filter(ids=>{
+    if(ids.length<2)return false;
+    const w=ids.map(i=>S.books.get(i).work);if(w[0]&&w.every(x=>x==w[0]))return false;
+    return !ign[ids.slice().sort().join(',')];
+  });
+}
+function dupCard(id){const b=S.books.get(id),bits=[b.isbn?'ISBN '+b.isbn:'No ISBN',b.pages?b.pages+' pages':'',locText(b),ownerText(b),copiesOf(b)>1?copiesOf(b)+' copies':'',['a','b'].filter(r=>isRead(b,r)).map(r=>'read by '+name(r)).join(', '),b.addedAt?'added '+dshort(b.addedAt):''].filter(Boolean);
+  return `<div class="dupc">${thumb(b)}<div><b>${esc(b.title)}</b><span class="muted" style="display:block;font-size:14px">${esc(b.author||'')}</span><span class="muted" style="display:block;font-size:13px">${esc(bits.join(' · '))}</span></div></div>`}
+function reviewDupes(i=0){
+  const gs=dupGroups();if(!gs.length){close();toast('No duplicates left to check');return}
+  const ids=gs[Math.min(i,gs.length-1)],n=ids.length;
+  open(`<form><h2>Same book${n>2?', '+n+' times':' twice'}?</h2><p class="muted" style="margin-top:0">${gs.length>1?(Math.min(i,gs.length-1)+1)+' of '+gs.length+'. ':''}These look like the same book. What are they?</p>
+    <div class="dupl">${ids.map(dupCard).join('')}</div>
+    <div class="dupopts">
+      <button type="button" data-act="dupmerge" data-k="${ids.join(',')}"><b>Copies of the same edition</b><span>Merge into one, counted as ${n} copies. Reading history and notes are kept.</span></button>
+      <button type="button" data-act="dupeds" data-k="${ids.join(',')}"><b>Different editions</b><span>Keep them separate but linked. You can look each one up by its ISBN.</span></button>
+      <button type="button" data-act="dupnot" data-k="${ids.join(',')}"><b>Not the same book</b><span>Stop asking about these.</span></button>
+    </div>
+    <div class="dacts"><button type="button" data-act="close">Close</button>${gs.length>1?`<button type="button" data-act="dupnext" data-k="${Math.min(i,gs.length-1)+1}">Skip</button>`:''}</div></form>`);
+}
+async function mergeDupes(ids){
+  // keep the record with the most details
+  const score=id=>{const b=S.books.get(id);return (b.isbn?4:0)+(hasCover(b)?2:0)+(b.pages?1:0)+(b.blurb?1:0)+((b.tags||[]).length?1:0)};
+  const keep=ids.slice().sort((x,y)=>score(y)-score(x))[0],drop=ids.filter(i=>i!==keep);
+  try{const r=await fetch('/api/merge',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({keep,drop})});const d=await r.json();if(!r.ok)throw new Error(d.error);etag='';lastRaw='';await load();toast('Merged: '+d.copies+' copies of “'+S.books.get(keep).title+'”');reviewDupes(0)}
+  catch(e){toast('Couldn’t merge: '+(e.message||'try again'))}
+}
+function linkEditions(ids){
+  const work=S.books.get(ids[0]).work||ids.find(i=>S.books.get(i).work)&&S.books.get(ids.find(i=>S.books.get(i).work)).work||uid();
+  for(const id of ids){const b=S.books.get(id);if(b.work!==work)put('books/'+id,{...b,work})}
+  editionsForm(ids);
+}
+function editionsForm(ids){
+  open(`<form><h2>Which editions are they?</h2><p class="muted" style="margin-top:0">Type the ISBN from the back of each copy to fetch that edition’s details and cover, or edit it by hand.</p>
+    ${ids.map(id=>{const b=S.books.get(id);return `<div class="edrow">${dupCard(id)}<div style="display:flex;gap:8px;margin-top:8px"><input name="isbn_${esc(id)}" inputmode="numeric" placeholder="ISBN" value="${esc(b.isbn||'')}" aria-label="ISBN for this copy"><button type="button" data-act="edisbn" data-id="${esc(id)}">Look up</button><button type="button" class="ghost" data-act="edit" data-id="${esc(id)}">Edit</button></div><p class="muted" style="margin:4px 0 0;font-size:14px" id="edm_${esc(id)}"></p></div>`}).join('')}
+    <div class="dacts"><button type="button" class="pri" data-act="dupnext" data-k="0">Done</button></div></form>`);
+}
+async function editionIsbn(id,raw){
+  const isbn=String(raw||'').replace(/[^0-9Xx]/g,''),msg=document.getElementById('edm_'+id),b=S.books.get(id);
+  if(!/^(\d{9}[\dXx]|\d{13})$/.test(isbn)){msg.textContent='That doesn’t look like an ISBN.';return}
+  msg.textContent='Looking it up…';
+  try{const r=await fetch('/api/isbn/'+isbn);const d=await r.json();
+    const nb={...b,isbn:d.isbn||isbn};for(const k of ['coverIsbn','coverOl','coverG','coverX','isbnGuess','enrich','coverHunt'])delete nb[k];
+    if(d.found){if(d.pages)nb.pages=d.pages;if(d.rating)nb.rating=d.rating;msg.textContent='Found: '+d.title+(d.pages?' · '+d.pages+' pages':'')+'. Saved.'}
+    else msg.textContent='Saved the ISBN. Its details will be filled in by themselves if a book database has it.';
+    put('books/'+id,nb);
+  }catch(e){msg.textContent='Couldn’t look it up just now.'}
+}
+function renderDupBar(){const n=dupGroups().length;$('#dupBar').hset=n?`<div class="dupbar"><span>${n==1?'One book looks':n+' books look'} like ${n==1?'a duplicate':'duplicates'}.</span><button data-act="dupes">Check</button></div>`:''}
+
+/* ---- backup, restore and spreadsheets ---- */
+function downloadText(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+const csvCell=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+const csv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+function booksCsv(){
+  const rows=[['Title','Author','ISBN','Pages','Genres','Moods','Room','Shelf','Whose copy','Copies','Where it came from','Read by '+name('a'),'Read by '+name('b'),'Rating','Ratings count','Added']];
+  for(const b of [...S.books.values()].sort((x,y)=>norm(x.title).localeCompare(norm(y.title))))rows.push([b.title,b.author,b.isbn||'',b.pages||'',(b.tags||[]).join('; '),moodsOf(b).join('; '),b.loc&&b.loc.room||'',b.loc&&b.loc.shelf||'',b.owner=='both'?'Ours':b.owner?name(b.owner):'',copiesOf(b),b.from||'',isRead(b,'a')?'Yes':'',isRead(b,'b')?'Yes':'',b.rating?b.rating.avg:'',b.rating?b.rating.count:'',b.addedAt?new Date(b.addedAt).toISOString().slice(0,10):'']);
+  return csv(rows);
+}
+function journalCsv(){
+  const rows=[['Finished','Reader','Title','Author','Status','My rating','Note','Quote']];
+  for(const j of [...S.journal.values()].sort((x,y)=>String(y.finishedOn||'').localeCompare(String(x.finishedOn||''))))rows.push([j.finishedOn||'',name(j.reader),j.title,j.author,j.status=='dnf'?'Didn’t finish':'Finished',j.rating||'',j.note||'',j.quote||'']);
+  return csv(rows);
+}
+function restoreFlow(file){
+  const rd=new FileReader();rd.onload=async()=>{
+    let d;try{d=JSON.parse(rd.result)}catch(e){toast('That isn’t an Our Shelves backup file');return}
+    if(!d||d.format!=='our-shelves-backup'){toast('That isn’t an Our Shelves backup file');return}
+    const it=d.items||{},n=k=>Object.keys(it[k]||{}).length,old=(it.meta&&it.meta.readers)||{};
+    const crossed=old.a&&old.b&&norm(old.a)==norm(name('b'))&&norm(old.b)==norm(name('a'));
+    open(`<form><h2>Restore this backup?</h2><p class="muted" style="margin-top:0">From ${esc((d.exportedAt||'').slice(0,10))}${d.exportedBy?', downloaded by '+esc(old[d.exportedBy]||name(d.exportedBy)):''}.</p>
+      <div class="kv"><b>${n('books')}</b><span>books</span><b>${n('journal')}</b><span>journal entries</span><b>${n('note')}</b><span>notes</span><b>${n('wish')}</b><span>wishlist books</span><b>${n('gift')+(+d.sealedGiftCount||0)}</b><span>secret gift ideas${+d.sealedGiftCount?' (each only shown to the person who wrote it)':''}</span><b>${(d.blobs||[]).length}</b><span>cover photos</span>${Object.keys(d.config||{}).length?`<b>✓</b><span>AI and Hardcover keys</span>`:''}</div>
+      ${crossed?`<p class="owned no" style="font-weight:500">In this backup ${esc(old.a)} was the first reader and ${esc(old.b)} the second, but here it’s the other way round. Reading history would end up under the wrong names. Set this copy up again with ${esc(old.a)} first, then restore.</p>`:''}
+      <p class="muted">Restoring adds everything in the file to this library. Books already here with the same record are replaced by the backup’s version; nothing else is deleted.</p>
+      <div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri" ${crossed?'disabled':''}>Restore</button></div></form>`,async(f,sub)=>{
+      sub.disabled=true;sub.textContent='Restoring…';
+      try{const r=await fetch('/api/restore',{method:'POST',headers:{'content-type':'application/json'},body:rd.result});const res=await r.json();if(!r.ok)throw new Error(res.error);etag='';lastRaw='';await load();close();toast('Restored '+(res.counts.books||0)+' books')}
+      catch(e){sub.disabled=false;sub.textContent='Restore';toast('Couldn’t restore: '+(e.message||'try again'))}
+    });
+  };rd.readAsText(file);
+}
+document.addEventListener('change',e=>{const i=e.target;if(i.id=='restoreFile'&&i.files[0]){restoreFlow(i.files[0]);i.value=''}});
+
+function renameRoom(old){
+  const n=[...S.books.values()].filter(b=>b.loc&&b.loc.room==old).length;
+  open(`<form><h2>Rename “${esc(old)}”</h2><label for="rn">New name</label><input id="rn" name="room" maxlength="60" required value="${esc(old)}" list="roomList">${roomList()}<p class="muted">Moves all ${n} book${n==1?'':'s'}. Use the name of another room to merge them.</p><div class="dacts"><button type="button" data-act="close">Cancel</button><button class="pri">Rename</button></div></form>`,f=>{
+    const nw=String(f.get('room')||'').trim().slice(0,60);if(!nw||nw==old){close();return}
+    for(const [id,b] of S.books.entries())if(b.loc&&b.loc.room==old)put('books/'+id,{...b,loc:{...b.loc,room:nw}});
+    close();toast('Renamed to '+nw);
+  });
+}
 function addBook(pre={}){
-  open(`<form><h2>Add a book</h2>${isbnBlock(pre.isbn||'',pre.msg||'')}${bookFields(pre)}${readBoxes()}<p class="muted" id="dupw"></p><div class="dacts"><button type="button" data-act="close">Cancel</button>${pre.fromScan?'<button data-next="1">Add, scan next</button>':''}<button class="pri">Add to shelves</button></div></form>`,(f,sub)=>{
-    const b=parseBook(f);if(f.get('isbn'))b.isbn=String(f.get('isbn')).replace(/[^0-9Xx]/g,'');const fm=dlg.querySelector('form');if(fm&&fm._rating)b.rating=fm._rating;const d=dupOf(b.title,b.author)||(b.isbn&&[...S.books.entries()].find(([,x])=>x.isbn==b.isbn));
-    if(d&&!dlg._ok){dlg._ok=1;$('#dupw').textContent='You already have “'+d[1].title+'” by '+(d[1].author||'unknown')+'. Tap Add again to add a second copy.';return}
+  open(`<form><h2>Add a book</h2>${isbnBlock(pre.isbn||'',pre.msg||'')}${bookFields(pre)}${readBoxes()}${copyFields(pre)}<p class="muted" id="dupw"></p><div class="dacts"><button type="button" data-act="close">Cancel</button>${pre.fromScan?'<button data-next="1">Add, scan next</button>':''}<button class="pri">Add to shelves</button></div></form>`,(f,sub)=>{
+    const b=parseCopy(f,parseBook(f));if(f.get('isbn'))b.isbn=String(f.get('isbn')).replace(/[^0-9Xx]/g,'');const fm=dlg.querySelector('form');if(fm&&fm._rating)b.rating=fm._rating;const d=dupOf(b.title,b.author)||(b.isbn&&[...S.books.entries()].find(([,x])=>x.isbn==b.isbn));
+    if(d&&!dlg._ok){dlg._ok=1;$('#dupw').textContent='You already have “'+d[1].title+'” by '+(d[1].author||'unknown')+'. Tap Add again to add it anyway: it’ll be listed under possible duplicates, where you can count it as a second copy or a different edition.';return}
     dlg._ok=0;put('books/'+uid(),b);close();toast('Added “'+b.title+'”');
     if(sub&&sub.dataset.next)scan();
   });
@@ -1190,6 +1368,7 @@ function viewBook(id){
     :`<p class="muted blurb" id="bkBlurb">${b.blurbTried&&Date.now()-b.blurbTried<30*864e5?'No blurb found in the book databases. You can add one with Edit.':'Looking for the blurb…'}</p>`;
   const nc=noteCount(id);
   open(`<form data-view="${esc(id)}"><div class="bkv"><div class="cv">${thumb(b)}${hasCover(b)?'':`<button type="button" class="ghost" style="padding:0;min-height:36px;font-size:14px" data-act="findcover" data-id="${esc(id)}">Find a cover</button>`}</div><div><h2>${esc(b.title)}</h2><p class="by">${esc(b.author||'Unknown author')}</p>${b.rating&&b.rating.count?`<p class="bkrate"><span class="rt">★ ${esc(b.rating.avg.toFixed(1))}</span> <span class="muted" style="font-size:13px">from ${esc(b.rating.count.toLocaleString())} ratings on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${meta.length?`<div class="bkmeta">${meta.map(m=>`<span>${esc(m)}</span>`).join('')}</div>`:''}</div></div>
+    ${(()=>{const bits=[locText(b),ownerText(b),copiesOf(b)>1?copiesOf(b)+' copies':''].filter(Boolean),eds=editionsOf(id);return (bits.length||b.from||eds.length)?`<div class="bkplace">${bits.length?`<p><b>${esc(bits.join(' · '))}</b></p>`:''}${b.from?`<p class="muted">${esc(b.from)}</p>`:''}${eds.length?`<p class="muted">Other edition${eds.length>1?'s':''}: ${eds.map(([eid,e])=>`<a href="#" data-act="viewed" data-id="${esc(eid)}">${esc(e.isbn?'ISBN '+e.isbn:e.title)}${e.pages?' ('+e.pages+' pages)':''}</a>`).join(', ')}</p>`:''}</div>`:''})()}
     <div class="bkwho">${['a','b'].map(r=>`<div><span class="mk ${isRead(b,r)?'on':''}">${esc(init(r))}</span><span><b>${esc(name(r))}</b> · ${status(r)}</span></div>`).join('')}</div>
     ${blurb}
     <div class="dacts" style="flex-wrap:wrap">${nc?`<button type="button" class="ghost l" data-act="notes" data-id="${esc(id)}">Notes (${nc})</button>`:''}<button type="button" data-act="close">Close</button><button type="button" class="pri" data-act="edit" data-id="${esc(id)}">Edit</button></div></form>`);
@@ -1206,7 +1385,7 @@ async function fetchBlurb(id){
 }
 function editBook(id){
   const b=S.books.get(id);if(!b)return;
-  open(`<form data-edit="${esc(id)}" data-old-isbn="${esc(b.isbn||'')}"><h2>Edit book</h2>${isbnBlock(b.isbn||'',b.isbn?'':'Got your own edition? Type its ISBN and tap Look up: its cover and page count replace the general ones.')}${b.rating&&b.rating.count?`<p style="margin:10px 0 0">${rStars(b)} <span class="muted" style="font-size:14px">average from ${esc(b.rating.count.toLocaleString())} readers on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${bookFields(b)}<label for="fbl">Blurb</label><textarea id="fbl" name="blurb" rows="5" placeholder="Found automatically from the book databases, or paste your own">${esc(b.blurb||'')}</textarea>${moodFields(b)}${readBoxes(b)}<label>Cover</label><div class="acts" style="margin:0"><button type="button" data-act="coverphoto" data-id="${esc(id)}">${b.cover?'Retake cover photo':'Photograph the cover'}</button>${b.cover?`<button type="button" class="ghost" data-act="coverdel" data-id="${esc(id)}">Use the database cover</button>`:''}</div><label>Start reading</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<button type="button" data-act="startas" data-r="${r}" data-id="${esc(id)}">${esc(name(r))} is reading this</button>`).join('')}</div><div class="dacts"><button type="button" class="ghost l" data-act="del" data-id="${esc(id)}">Remove</button><button type="button" data-act="view" data-id="${esc(id)}">Cancel</button><button class="pri">Save</button></div></form>`,f=>{const nb=parseBook(f,b);nb.isbn=String(f.get('isbn')||'').replace(/[^0-9Xx]/g,'');
+  open(`<form data-edit="${esc(id)}" data-old-isbn="${esc(b.isbn||'')}"><h2>Edit book</h2>${isbnBlock(b.isbn||'',b.isbn?'':'Got your own edition? Type its ISBN and tap Look up: its cover and page count replace the general ones.')}${b.rating&&b.rating.count?`<p style="margin:10px 0 0">${rStars(b)} <span class="muted" style="font-size:14px">average from ${esc(b.rating.count.toLocaleString())} readers on ${b.rating.src=='hardcover'?'Hardcover':'Open Library'}</span></p>`:''}${bookFields(b)}<label for="fbl">Blurb</label><textarea id="fbl" name="blurb" rows="5" placeholder="Found automatically from the book databases, or paste your own">${esc(b.blurb||'')}</textarea>${moodFields(b)}${readBoxes(b)}${copyFields(b)}<label>Cover</label><div class="acts" style="margin:0"><button type="button" data-act="coverphoto" data-id="${esc(id)}">${b.cover?'Retake cover photo':'Photograph the cover'}</button>${b.cover?`<button type="button" class="ghost" data-act="coverdel" data-id="${esc(id)}">Use the database cover</button>`:''}</div><label>Start reading</label><div class="acts" style="margin:0">${['a','b'].map(r=>`<button type="button" data-act="startas" data-r="${r}" data-id="${esc(id)}">${esc(name(r))} is reading this</button>`).join('')}</div><div class="dacts"><button type="button" class="ghost l" data-act="del" data-id="${esc(id)}">Remove</button><button type="button" data-act="view" data-id="${esc(id)}">Cancel</button><button class="pri">Save</button></div></form>`,f=>{const nb=parseCopy(f,parseBook(f,b));nb.isbn=String(f.get('isbn')||'').replace(/[^0-9Xx]/g,'');
     const bl=String(f.get('blurb')||'').trim();
     if(bl!==(b.blurb||'')){if(bl){nb.blurb=bl;nb.blurbSrc='manual'}else{delete nb.blurb;delete nb.blurbSrc;nb.blurbTried=Date.now()}}
     if(nb.isbn!==(b.isbn||'')){for(const k of ['coverIsbn','coverOl','coverG','isbnGuess','enrich','blurbTried'])delete nb[k];if(nb.blurbSrc!=='manual'){delete nb.blurb;delete nb.blurbSrc}}
@@ -1225,11 +1404,13 @@ function chooseBook(r){
 }
 function updatePage(r){
   const c=S.current[r],b=S.books.get(c.bookId);
-  open(`<form><h2>${esc(name(r))}’s bookmark</h2><p class="muted">${esc(b.title)}</p><div class="g2"><div><label for="pg">Page I’m on</label><input id="pg" name="page" type="number" inputmode="numeric" min="1" value="${esc(c.page||'')}"></div><div><label for="pt">Total pages</label><input id="pt" name="pages" type="number" inputmode="numeric" min="1" value="${esc(b.pages||'')}"></div></div><div class="dacts"><button type="button" class="ghost l" data-act="clearpage" data-r="${r}">Bookmark’s in the book</button><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
+  open(`<form><h2>${esc(name(r))}’s bookmark</h2><p class="muted">${esc(b.title)}</p><div class="g2"><div><label for="pg">Page I’m on</label><input id="pg" name="page" type="number" inputmode="numeric" min="1" value="${esc(c.page||'')}"></div><div><label for="pt">Total pages</label><input id="pt" name="pages" type="number" inputmode="numeric" min="1" value="${esc(b.pages||'')}"></div></div>${c.page?`<div class="qsteps">${[5,10,20,50].map(n=>`<button type="button" data-pgadd="${n}">+${n}</button>`).join('')}${guessPage(r)?`<button type="button" data-pgset="${guessPage(r)}">About p. ${guessPage(r)}</button>`:''}</div><p class="muted" style="font-size:13px;margin:4px 0 0">Last time: page ${c.page}, ${esc(ago(c.updatedAt))}.</p>`:''}<div class="dacts"><button type="button" class="ghost l" data-act="clearpage" data-r="${r}">Bookmark’s in the book</button><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,f=>{
     const p=parseInt(f.get('page'))||null,t=parseInt(f.get('pages'))||null;
     if(t&&t!==b.pages)put('books/'+c.bookId,{...b,pages:t});
     put('current/'+r,{...c,page:p,updatedAt:Date.now()});close();
   });
+  dlg.querySelectorAll('[data-pgadd]').forEach(x=>x.onclick=()=>{const i=$('#pg');i.value=(parseInt(i.value)||c.page||0)+ +x.dataset.pgadd});
+  dlg.querySelectorAll('[data-pgset]').forEach(x=>x.onclick=()=>{$('#pg').value=x.dataset.pgset});
 }
 let stars=0;
 function journalForm(title,j,onSave,extra=''){
@@ -1286,7 +1467,8 @@ async function addPhoto(){
       dlg._cands=bks;
       const shelves=[...new Set(bks.map(b=>+b.shelf||1))].sort((x,y)=>x-y);
       const row=(b,i)=>{const d=dupOf(b.title,b.author);const on=!d&&b.sure!==false;return `<label><input type="checkbox" name="c${i}" data-shelf="${+b.shelf||1}" ${on?'checked':''}><span><b>${esc(b.title)}</b><br><span class="muted">${esc(b.author||'')}${b.pages?' · '+esc(b.pages)+' pp':''}${d?' · already on the shelves':''}${!d&&b.sure===false?' · not sure about this one, check it':''}</span></span></label>`};
-      out.innerHTML=`<p class="muted" style="margin:0 0 8px">Found ${bks.length} book${bks.length==1?'':'s'}${res.skipped?`, and skipped about ${+res.skipped} spine${res.skipped==1?'':'s'} it couldn’t read properly`:''}. Unsure ones are unticked.</p>`+shelves.map(sh=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><b>${shelves.length>1?'Shelf '+sh+(sh==shelves[0]?' (top)':''):'Books found'}</b>${shelves.length>1?`<button type="button" class="ghost" style="min-height:36px;padding:0 8px" data-act="shelfnone" data-shelf="${sh}">Untick this shelf</button>`:''}</div><div class="cands">${bks.map((b,i)=>(+b.shelf||1)==sh?row(b,i):'').join('')}</div>`).join('')+`${readBoxes()}<div class="dacts"><button type="button" class="pri" data-act="addcands">Add ticked books</button></div>`;
+      out.innerHTML=`<p class="muted" style="margin:0 0 8px">Found ${bks.length} book${bks.length==1?'':'s'}${res.skipped?`, and skipped about ${+res.skipped} spine${res.skipped==1?'':'s'} it couldn’t read properly`:''}. Unsure ones are unticked.</p>
+        <div class="card" style="margin:6px 0 4px"><label for="phroom" style="margin-top:0">Which room are these in?</label><input id="phroom" name="room" list="roomList" maxlength="60" placeholder="e.g. Living room" value="${esc(ls.get('shelf.lastroom')||'')}">${roomList()}<p class="muted" style="font-size:13px;margin:8px 0 0">The photo may show only part of the bookcase, so check each shelf’s number below, counting from the top. Leave it blank if you’re not sure.</p></div>`+shelves.map(sh=>`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="shhead"><label for="sh_${sh}" style="margin:0">Shelf</label><input id="sh_${sh}" name="sh_${sh}" type="number" inputmode="numeric" min="1" max="30" value="${shelves.length>1?sh:''}" placeholder="?" aria-label="Shelf number, counting from the top"><span class="muted" style="font-size:13px">${shelves.length>1&&sh==shelves[0]?'top of the photo':''}</span></span>${shelves.length>1?`<button type="button" class="ghost" style="min-height:36px;padding:0 8px" data-act="shelfnone" data-shelf="${sh}">Untick this shelf</button>`:''}</div><div class="cands">${bks.map((b,i)=>(+b.shelf||1)==sh?row(b,i):'').join('')}</div>`).join('')+`${readBoxes()}<div class="dacts"><button type="button" class="pri" data-act="addcands">Add ticked books</button></div>`;
     }catch(err){console.error(err);out.innerHTML=`<p>${'Couldn’t read that photo. Try again or add it by hand.'}</p>`}
   });
 }
@@ -1564,6 +1746,9 @@ function renderSettings(){
   $('#kOn').setAttribute('aria-checked',String(S.display.kindle!==false));
   $('#setTastes').hset=['a','b'].map(r=>{const P=prefs(r),T=typeOf(P),g=(prefs(r)||{}).guessed||{};return `<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}</b>${T?` · <a href="#" data-act="qtype" data-k="${r}">${esc(T[0])}</a>`:''}<br><span class="muted" style="font-size:14px">${P?esc([...(P.moods||[]).slice(0,2),...(P.genres||[]).slice(0,4)].join(', ')||'No favourites picked'):'Quiz not taken yet'}${g[other(r)]?` · knows ${esc(name(other(r)))}’s taste ${g[other(r)].score}/${g[other(r)].of}`:''}</span></span><span style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${P?`<button class="ghost" data-act="quizfine" data-k="${r}">Fine-tune</button>`:''}<button data-act="quiz" data-k="${r}">${T?'Retake':'Take the quiz'}</button></span></div></div>`}).join('')+(overlap()?`<div class="card" style="margin-bottom:10px">${overlapHtml().replace('margin:12px 0 0','margin:0')}${prefs(me)&&prefs(me).type&&prefs(other(me))&&prefs(other(me)).quiz?`<div class="acts" style="margin-top:10px"><button data-act="qguess">Guess ${esc(name(other(me)))}’s answers</button></div>`:''}</div>`:'');
   $('#setImport').hset=['a','b'].map(r=>`<div class="card" style="margin-bottom:10px"><div class="swrow"><span><b>${esc(name(r))}’s Goodreads</b>${S.meta['import_'+r]?`<br><span class="muted" style="font-size:14px">Imported ${esc(dshort(S.meta['import_'+r].at))}: ${S.meta['import_'+r].journal} books</span>`:''}</span><label class="chip" style="cursor:pointer;margin:0;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-weight:600">Choose file<input type="file" accept=".csv,text/csv" data-gr="${r}" hidden></label></div></div>`).join('');
+  const rc=new Map();for(const b of S.books.values())if(b.loc&&b.loc.room)rc.set(b.loc.room,(rc.get(b.loc.room)||0)+1);
+  const unplaced=[...S.books.values()].filter(b=>b.title&&!(b.loc&&b.loc.room)).length,nd=dupGroups().length;
+  $('#setRooms').hset=`<div class="card">${rc.size?`<div class="rows" style="border:0">${[...rc.entries()].sort((x,y)=>x[0].localeCompare(y[0])).map(([r,n])=>`<div class="row" style="cursor:default;grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(r)}</b><span class="a">${n} book${n==1?'':'s'}</span></span><button class="ghost" data-act="roomren" data-k="${esc(r)}">Rename</button></div>`).join('')}</div>`:'<p class="muted" style="margin:0">No rooms yet. Add one when you photograph a shelf, or when you edit a book.</p>'}${unplaced&&rc.size?`<p class="muted" style="font-size:14px;margin:8px 0 0">${unplaced} book${unplaced==1?' has':'s have'} no room yet.</p>`:''}${nd?`<div class="acts"><button data-act="dupes">Check ${nd} possible duplicate${nd==1?'':'s'}</button></div>`:''}</div>`;
   const noc=[...S.books.entries()].filter(([,b])=>b.title&&!hasCover(b)).sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
   $('#setNoCover').hset=noc.length?`<p class="muted" style="margin-top:0">The app keeps looking for these by itself. Tap <b>Look again</b> to search every source now. If none has it, photograph your own copy as a last resort: it’s then used everywhere, including on the Kindle.</p><div class="rows">${noc.map(([id,b])=>`<div class="row" style="cursor:default">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author)}</span></span><span style="display:flex;gap:6px"><button data-act="findcover" data-id="${esc(id)}">Look again</button><button class="ghost" data-act="coverphoto" data-id="${esc(id)}">Photo</button></span></div>`).join('')}</div>`:'<p class="muted" style="margin-top:0">Every book has a cover.</p>';
 }
@@ -1667,11 +1852,26 @@ document.addEventListener('click',async e=>{
   else if(a=='blurbmore'){$('#bkBlurb').classList.remove('short');el.remove()}
   else if(a=='del'){if(el.dataset.sure){if(S.books.get(id)?.cover)fetch('/api/bookcover/'+id,{method:'DELETE'});put('books/'+id,null);close();toast('Removed')}else{el.dataset.sure=1;el.textContent='Tap again to remove'}}
   else if(a=='sf'){shelfF=k;shelfLimit=150;renderShelves()}
+  else if(a=='shfopen'){shfOpen=!shfOpen;renderShelves()}
+  else if(a=='shfx'){shf[k]='';if(k=='room')shf.shelf='';renderShelves()}
+  else if(a=='shfclear'){for(const x in shf)shf[x]='';renderShelves()}
+  else if(a=='dupes')reviewDupes(0);
+  else if(a=='dupnext')reviewDupes(+k||0);
+  else if(a=='dupmerge'){el.disabled=true;mergeDupes(k.split(','))}
+  else if(a=='dupeds')linkEditions(k.split(','));
+  else if(a=='dupnot'){const ig={...((S.meta.dupes&&S.meta.dupes.ignore)||{})};ig[k.split(',').sort().join(',')]=1;put('meta/dupes',{ignore:ig});reviewDupes(0)}
+  else if(a=='edisbn'){const inp=dlg.querySelector(`[name="isbn_${CSS.escape(id)}"]`);editionIsbn(id,inp&&inp.value)}
+  else if(a=='viewed'){e.preventDefault();viewBook(id)}
+  else if(a=='bkup'){location.href='/api/backup'+($('#bkKeys')&&$('#bkKeys').checked?'?keys=1':'')}
+  else if(a=='csvbooks')downloadText('our-shelves-books.csv',booksCsv(),'text/csv')
+  else if(a=='csvjournal')downloadText('our-shelves-journal.csv',journalCsv(),'text/csv')
+  else if(a=='roomren')renameRoom(k);
   else if(a=='more'){shelfLimit+=300;renderShelves()}
   else if(a=='choose')chooseBook(r);
   else if(a=='startas')startReading(r,id);
   else if(a=='gonext'){nx.for=r;location.hash='#next';renderNext()}
   else if(a=='page')updatePage(r);
+  else if(a=='pgstep'){const c=S.current[r],b=c&&S.books.get(c.bookId);if(c){let p=+k;if(b&&b.pages)p=Math.min(p,b.pages);put('current/'+r,{...c,page:p,updatedAt:Date.now()});toast('Bookmark moved to page '+p)}}
   else if(a=='clearpage'){put('current/'+r,{...S.current[r],page:null,updatedAt:Date.now()});close()}
   else if(a=='finish')finish(r);
   else if(a=='star'){stars=+el.dataset.n==stars?0:+el.dataset.n;drawStars()}
@@ -1699,7 +1899,7 @@ document.addEventListener('click',async e=>{
   else if(a=='logpast')logPast();
   else if(a=='jedit')editEntry(id);
   else if(a=='jdel'){if(el.dataset.sure){put('journal/'+id,null);close()}else{el.dataset.sure=1;el.textContent='Tap again to delete'}}
-  else if(a=='addcands'){const f=new FormData(el.closest('form'));const rb={a:!!f.get('read_a'),b:!!f.get('read_b')};let n=0;(dlg._cands||[]).forEach((b,i)=>{if(f.get('c'+i)){put('books/'+uid(),{title:String(b.title),author:String(b.author||''),pages:parseInt(b.pages)||null,tags:[],readBy:rb,addedAt:Date.now()+i});n++}});close();toast(n+' added')}
+  else if(a=='addcands'){const f=new FormData(el.closest('form'));const rb={a:!!f.get('read_a'),b:!!f.get('read_b')};const room=String(f.get('room')||'').trim().slice(0,60);if(room)ls.set('shelf.lastroom',room);let n=0;(dlg._cands||[]).forEach((b,i)=>{if(f.get('c'+i)){const sh=Math.min(30,parseInt(f.get('sh_'+(+b.shelf||1)))||0)||null;const nb={title:String(b.title),author:String(b.author||''),pages:parseInt(b.pages)||null,tags:[],readBy:rb,addedAt:Date.now()+i};if(room||sh)nb.loc={room,shelf:sh};put('books/'+uid(),nb);n++}});close();toast(n+' added'+(room?' to '+room:''))}
   else if(a=='kpush'){kSent='';await sendKindle(true)}
   else if(a=='scan')scan();
   else if(a=='shopscan')scan('shop');

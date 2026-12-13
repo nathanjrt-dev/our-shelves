@@ -95,7 +95,7 @@ const server = http.createServer(async (req, res) => {
     const url = `${proto}://${host}${req.url}`;
     const chunks = [];
     let size = 0;
-    for await (const c of req) { size += c.length; if (size > 12_000_000) { res.writeHead(413).end('Too large'); return; } chunks.push(c); }
+    for await (const c of req) { size += c.length; if (size > (req.url.startsWith('/api/restore') ? 90_000_000 : 12_000_000)) { res.writeHead(413).end('Too large'); return; } chunks.push(c); }
     const body = chunks.length && !['GET', 'HEAD'].includes(req.method) ? Buffer.concat(chunks) : undefined;
     const headers = new Headers();
     for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
