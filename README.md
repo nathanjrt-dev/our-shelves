@@ -28,18 +28,20 @@
 
 <table>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/now-reading.jpg" alt="The Now reading tab: each of you, with your current book, page and progress" width="100%"><br><sub><b>Now reading</b></sub></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shelves.jpg" alt="The Shelves tab: your shared catalogue with covers, ratings, page counts and who has read each book" width="100%"><br><sub><b>Your shelves</b></sub></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/read-next.jpg" alt="The Read next tab: picks for you, for your partner or to read together, filtered by mood" width="100%"><br><sub><b>Read next</b></sub></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/wishlist.jpg" alt="The Wishlist tab: a shared wishlist, and secret gift ideas only you can see" width="100%"><br><sub><b>Wishlist and secret gifts</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/now-reading.png" alt="The Now reading tab: each of you, with your current book, page and progress" width="100%"><br><sub><b>Now reading</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shelves.png" alt="The Shelves tab: your shared catalogue with covers, ratings, page counts and who has read each book" width="100%"><br><sub><b>Your shelves</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/read-next.png" alt="The Read next tab: picks for you, for your partner or to read together, filtered by mood" width="100%"><br><sub><b>Read next</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/wishlist.png" alt="The Wishlist tab: a shared wishlist, and secret gift ideas only you can see" width="100%"><br><sub><b>Wishlist and secret gifts</b></sub></td>
   </tr>
   <tr>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/kindle.jpg" alt="The Kindle tab: a preview of exactly what the Kindle on the shelf shows" width="100%"><br><sub><b>The shelf Kindle</b></sub></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/journal.jpg" alt="The Journal tab: your year together, with goals and couple stats" width="100%"><br><sub><b>Reading journal</b></sub></td>
-    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shopping.jpg" alt="The Shopping tab: scan a book in a shop to check whether it is already at home" width="100%"><br><sub><b>Book shopping</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/kindle.png" alt="The Kindle tab: a preview of exactly what the Kindle on the shelf shows" width="100%"><br><sub><b>The shelf Kindle</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/journal.png" alt="The Journal tab: your year together, with goals and couple stats" width="100%"><br><sub><b>Reading journal</b></sub></td>
+    <td width="25%" align="center" valign="top"><img src="docs/screenshots/shopping.png" alt="The Shopping tab: scan a book in a shop to check whether it is already at home" width="100%"><br><sub><b>Book shopping</b></sub></td>
     <td width="25%"></td>
   </tr>
 </table>
+
+<sub>Screens from a made-up library: the readers, books and covers are invented.</sub>
 
 ## Made for the way couples actually read
 
@@ -130,7 +132,7 @@ When you move in together, the books move in too: two collections, one bookcase,
 
 ## Your year, told as a story
 
-Every December, Our Shelves turns your two reading lives into **Our year in books**: a full-screen story you tap through together on the sofa, like a music app's year in review. Every book you finished becomes a spine on a shelf.
+Every December, Our Shelves turns your two reading lives into **Our year in books**: a full-screen story you tap through together on the sofa. Every book you finished becomes a spine on a shelf.
 
 <p align="center"><img src="docs/screenshots/year-in-books-1.jpg" alt="Four story slides: 'Our 2026 in books' with a shelf of the year's spines; 'Sam read 19 books, 6,454 pages' with a favourite; the pages race shown as two piles of books; and 'Your year in a word: Cosy'" width="100%"></p>
 

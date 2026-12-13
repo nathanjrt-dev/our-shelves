@@ -380,6 +380,9 @@ code{background:var(--plum2);padding:2px 6px;border-radius:6px;overflow-wrap:any
 .verdict.new .acts button.pri{background:#22141f;color:#fff;border-color:#22141f}
 .hist{margin-top:28px}
 .hist .row{cursor:default}
+/* rows with shop links: actions go under the text so the title has room on a phone */
+#wRows .row,#gRows .row,#nxBuy .row{grid-template-columns:30px minmax(0,1fr);align-items:start}
+#wRows .row>.acts,#gRows .row>.acts,#nxBuy .row>.acts{grid-column:2;justify-self:start;margin-top:-4px!important}
 .tag{font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--plum2);white-space:nowrap}
 .tag.have{background:var(--plum);color:#fbf3f8}.tag.new{background:var(--sun);color:#22141f}
 </style>
@@ -1916,7 +1919,7 @@ async function lookupInto(isbn,form){
 
 /* ---- wishlist and secret gift ideas ---- */
 let wF='all';
-const whoWants=w=>w.wantedBy=='both'?'Both of you':name(w.wantedBy||'a');
+const whoWants=w=>w.wantedBy=='both'?'both of you':name(w.wantedBy||'a');
 const sameAs=(x,y)=>(x.isbn&&y.isbn&&x.isbn==y.isbn)||(norm(x.title)&&norm(x.title)==norm(y.title)&&(!x.author||!y.author||norm(x.author).split(' ').pop()==norm(y.author).split(' ').pop()));
 const wishFor=x=>[...S.wish.entries()].find(([,w])=>sameAs(w,x));
 const giftFor=x=>[...S.gift.entries()].find(([,g])=>g.by==me&&sameAs(g,x));

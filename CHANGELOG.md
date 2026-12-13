@@ -4,6 +4,14 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.6.2 (13 December 2026)
+
+**Fixed**
+- Wishlist, gift ideas and book suggestions: the new shop links no longer squeeze the book title into a narrow column on a phone. The buttons now sit under the book.
+- "Wanted by Both of you" now reads "wanted by both of you".
+
+**To do when you update:** nothing.
+
 ## 1.6.1 (13 December 2026)
 
 **Fixed**
