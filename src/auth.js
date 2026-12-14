@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Our shelves — built-in sign-in for two readers, so the app can run anywhere
 // without Cloudflare Access.
 //

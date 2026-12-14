@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Our shelves — Kindle feed. A tiny public Worker that hands the Kindle the
 // current "Now reading" picture, and nothing else. It only answers at a long
 // secret address, so the image can't be found by guessing.

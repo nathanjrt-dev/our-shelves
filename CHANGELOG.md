@@ -4,6 +4,16 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.7.0 (14 December 2026)
+
+**New licence**
+- Our Shelves is now licensed under the **GNU Affero General Public License v3.0** (AGPL-3.0) instead of MIT. Running your own copy for the two of you is exactly as before. If someone changes the code and lets other people use their version over the internet, they now have to share their changes under the same licence.
+- Versions up to 1.6.2 were released under MIT, and copies of those versions keep it.
+- The **Our Shelves** name and logo aren't covered by the licence. See [TRADEMARKS.md](TRADEMARKS.md) for what's fine and what needs a different name.
+- Settings now links to the app's source code. If you've changed the code, set `SOURCE_URL` to where your version can be found and the link will point there.
+
+**To do when you update:** nothing.
+
 ## 1.6.2 (13 December 2026)
 
 **Fixed**

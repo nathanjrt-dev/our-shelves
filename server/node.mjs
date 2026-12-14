@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Our shelves — run the app on any machine with Node.js 22+ (or in Docker).
 // It's the same server code as the Cloudflare version (src/app.js); this file just
 // supplies what Cloudflare would: a database (SQLite file), a cover cache, a timer

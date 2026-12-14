@@ -1,5 +1,7 @@
 #!/usr/bin/env node
-// Our shelves — the original setup that locks the app with Cloudflare Access (Nathan's install).
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
+// Our shelves — the original setup that locks the app with Cloudflare Access (the original install).
 // npm run setup runs this automatically when settings.json already has an Access team domain.
 // Safe to run again: it remembers what it has done in settings.json.
 

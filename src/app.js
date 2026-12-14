@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 import { getAi, saveAi, saveKey, publicAi, activeAi, aiAsk } from './ai.js';
 import { authMode, authRoutes, sessionReader } from './auth.js';
 import { kindleKitZip } from './kindlekit.js';
@@ -82,6 +84,8 @@ async function api(request, env, url, who, ctx) {
       kindleUrl: env.KINDLE_URL || `${url.origin}/kindle/${await kindleToken(env)}.png`,
       mode: authMode(env),
       version: VERSION,
+      // Where people using this copy can get its source code (AGPL-3.0 section 13). Set SOURCE_URL if you've changed the code.
+      source: /^https:\/\//.test(env.SOURCE_URL || '') ? env.SOURCE_URL : '',
       country: String(request.cf?.country || request.headers.get('cf-ipcountry') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 2),
     });
   }

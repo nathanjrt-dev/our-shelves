@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Our shelves — AI integrations.
 // One provider (Claude, OpenAI or Gemini) is active at a time. Its API key is
 // kept in your private Cloudflare database and is never sent back to the phones.

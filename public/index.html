@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Our Shelves. SPDX-License-Identifier: AGPL-3.0-only. Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -629,7 +630,7 @@ async function refreshCfg(){try{const r=await fetch('/api/config',{cache:'no-sto
 let LATEST=null;
 function showVer(){if(!(CFG&&CFG.version))return;
   const gh='https://github.com/nathanjrt-dev/our-shelves';
-  $('#appVer').innerHTML=(LATEST&&LATEST.newer?`<span class="card" style="display:block;text-align:left;margin-bottom:12px;color:var(--ink)"><b>Version ${esc(LATEST.latest)} is available.</b> <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">See what’s new</a> and <a href="${gh}#updating" target="_blank" rel="noopener">how to update</a>.</span>`:'')+`Our shelves ${esc(CFG.version)} · <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new</a>`}
+  $('#appVer').innerHTML=(LATEST&&LATEST.newer?`<span class="card" style="display:block;text-align:left;margin-bottom:12px;color:var(--ink)"><b>Version ${esc(LATEST.latest)} is available.</b> <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">See what’s new</a> and <a href="${gh}#updating" target="_blank" rel="noopener">how to update</a>.</span>`:'')+`Our shelves ${esc(CFG.version)} · <a href="${gh}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new</a> · <a href="${esc(CFG.source||gh)}" target="_blank" rel="noopener">Source code</a> (AGPL-3.0)`}
 async function checkLatest(){if(LATEST)return showVer();try{const r=await fetch('/api/latest',{cache:'no-store'});if(r.ok){LATEST=await r.json();showVer()}}catch(e){}}
 /* ---- sign-in, first-run setup, invites and devices (built-in sign-in mode) ---- */
 let AUTH={mode:'access'};

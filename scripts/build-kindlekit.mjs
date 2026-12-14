@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Bundles the Kindle add-on (kindle/extensions/ourshelves) into src/kindlekit.js, so the
 // app can hand out a ready-made zip from Settings. Run after changing the Kindle scripts:
 //   npm run build:kindle

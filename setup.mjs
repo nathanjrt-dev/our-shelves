@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 nathanjrt-dev (https://github.com/nathanjrt-dev). See LICENSE and TRADEMARKS.md.
 // Our shelves — put your own copy online with Cloudflare (free).   Run:  npm run setup
 // Safe to run again: it remembers what it has done in settings.json, and re-running it
 // is also how you update to a new version.

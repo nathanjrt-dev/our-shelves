@@ -417,4 +417,14 @@ Switch off **Settings → Shelf Kindle** in the app first, then see [Getting the
 - Releasing a new version: change the number in `src/version.js` and `package.json`, add an entry to `CHANGELOG.md`, and push to `main`. Every copy of the app reads `src/version.js` on GitHub to tell people a newer version is out, so change it last.
 - Local development: put `SETUP_CODE=anything` in `.dev.vars`, then run `npx wrangler dev`, or `npm start` for the Node version.
 
-Licence: [MIT](LICENSE).
+## Licence and name
+
+Our Shelves is free software under the [GNU Affero General Public License v3.0](LICENSE) (AGPL-3.0). You can run it, change it and share it. If you change it and let other people use your version over the internet, you have to share your changed code with them under the same licence. Running your own copy at home or on Cloudflare doesn't ask anything of you.
+
+The **Our Shelves** name and logo aren't covered by the licence. If you share a changed version or host it for other people, give it a different name: see [TRADEMARKS.md](TRADEMARKS.md).
+
+Versions up to 1.6.2 were released under the MIT licence, and copies of those versions keep it. Version 1.7.0 and later are AGPL-3.0.
+
+Bug reports and ideas are welcome as issues: see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+If you've changed the code, set `SOURCE_URL` to where your version's code can be found. The app links to it from Settings.
