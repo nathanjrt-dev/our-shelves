@@ -4,6 +4,14 @@ Each version lists what changed, and anything you need to do when you update. Th
 
 How to update depends on how you set it up: see [Updating](README.md#updating) in the README.
 
+## 1.7.1 (14 December 2026)
+
+**Fixed**
+- **Log a finished book:** instead of scrolling a long list, type a few letters of the title, author or ISBN to find the book. Before you type, it suggests what you're reading now and your most recently added books.
+- **Log a finished book:** the star rating no longer runs off the side of narrow phone screens.
+
+**To do when you update:** nothing.
+
 ## 1.7.0 (14 December 2026)
 
 **New licence**

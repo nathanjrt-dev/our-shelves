@@ -518,11 +518,17 @@ code{background:var(--plum2);padding:2px 6px;border-radius:6px;overflow-wrap:any
 #dlg h2{font-size:26px;margin-bottom:6px}
 .dacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;justify-content:flex-end}
 .dacts .l{margin-right:auto}
-.starin{display:flex;gap:4px}
-.starin button{font-size:26px;min-width:44px;padding:0;border:0;background:none;color:var(--line)}
+.starin{display:flex;gap:2px;flex-wrap:nowrap;max-width:100%}
+.starin button{font-size:26px;min-width:0;flex:0 1 44px;height:44px;padding:0;border:0;background:none;color:var(--line)}
 .starin button.on{color:var(--sun)}
 .cands label{display:flex;gap:10px;align-items:flex-start;font-weight:400;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 .cands input{width:22px;min-height:22px;margin-top:2px}
+.bpicks{display:grid;gap:2px;margin-top:6px;max-height:min(46vh,360px);overflow:auto;overscroll-behavior:contain}
+.bpick{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;width:100%;padding:8px 6px;background:none;border:0;border-radius:10px;font-weight:400;color:inherit;min-height:52px}
+.bpick:hover,.bpick:focus-visible{background:color-mix(in srgb,var(--sun) 14%,transparent)}
+.bpick b{display:block;line-height:1.25}.bpick .a{display:block;font-size:13px;opacity:.75}
+.bpick.on{border:1.5px solid var(--sun);margin-top:4px}
+.bph{font-size:13px;margin:6px 6px 2px}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
@@ -1783,7 +1789,7 @@ function backfillDates(r=me){
 let stars=0;
 function journalForm(title,j,onSave,extra=''){
   stars=j.rating||0;
-  open(`<form><h2>${esc(title)}</h2>${extra}<div class="g2"><div>${whenField('j',j._id?(j.finishedOn||''):(j.finishedOn||today()),'Finished')}</div><div><label>Rating</label><div class="starin" id="starin"></div></div></div><label for="jn">Thoughts</label><textarea id="jn" name="note" rows="3" placeholder="What did you make of it?">${esc(j.note||'')}</textarea><label for="jq">A line worth keeping</label><textarea id="jq" name="quote" rows="2" placeholder="Optional">${esc(j.quote||'')}</textarea><div class="dacts">${j._id?`<button type="button" class="ghost l" data-act="jdel" data-id="${esc(j._id)}">Delete</button>`:''}<button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,onSave);
+  open(`<form><h2>${esc(title)}</h2>${extra}${whenField('j',j._id?(j.finishedOn||''):(j.finishedOn||today()),'Finished')}<label>Rating</label><div class="starin" id="starin"></div><label for="jn">Thoughts</label><textarea id="jn" name="note" rows="3" placeholder="What did you make of it?">${esc(j.note||'')}</textarea><label for="jq">A line worth keeping</label><textarea id="jq" name="quote" rows="2" placeholder="Optional">${esc(j.quote||'')}</textarea><div class="dacts">${j._id?`<button type="button" class="ghost l" data-act="jdel" data-id="${esc(j._id)}">Delete</button>`:''}<button type="button" data-act="close">Cancel</button><button class="pri">Save</button></div></form>`,onSave);
   drawStars();
 }
 function drawStars(){const el=$('#starin');if(el)el.innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${n<=stars?'on':''}" data-act="star" data-n="${n}" aria-label="${n} star${n>1?'s':''}">★</button>`).join('')}
@@ -1796,14 +1802,43 @@ function finish(r){
     close();toast('Logged in the journal');
   });
 }
+// Finding the book: type a few letters of the title, author or ISBN. Before you type,
+// it suggests what you're reading now and the books added most recently.
+function bookMatches(q,r,n=8){
+  const all=[...S.books.entries()].filter(([,b])=>b.title);q=norm(q);
+  if(!q){
+    const cur=[S.current.a,S.current.b].filter(c=>c&&c.bookId&&S.books.has(c.bookId)).map(c=>c.bookId);
+    const recent=all.filter(([id,b])=>!cur.includes(id)&&!isRead(b,r)).sort((x,y)=>(y[1].addedAt||0)-(x[1].addedAt||0)).map(([id])=>id);
+    return [...new Set([...cur,...recent])].slice(0,n).map(id=>[id,S.books.get(id)]);
+  }
+  const words=q.split(/\s+/).filter(Boolean),digits=q.replace(/[^0-9x]/g,'');
+  return all.map(([id,b])=>{const t=norm(b.title),hay=t+' '+norm(b.author||'');
+      let sc=words.every(w=>hay.includes(w))?1:0;
+      if(digits.length>=6&&String(b.isbn||'').replace(/[^0-9Xx]/g,'').toLowerCase().includes(digits))sc=3;
+      if(sc&&t.startsWith(q))sc+=2;else if(sc&&t.split(' ').some(w=>w.startsWith(words[0])))sc+=1;
+      return [sc,id,b]}).filter(x=>x[0]).sort((x,y)=>y[0]-x[0]||norm(x[2].title).localeCompare(norm(y[2].title))).slice(0,n).map(x=>[x[1],x[2]]);
+}
+function drawBookPick(){
+  const box=$('#jbres'),q=$('#jbq');if(!box||!q)return;
+  const r=($('#jw')&&$('#jw').value)||me,list=bookMatches(q.value,r);
+  box.innerHTML=(q.value?'':`<p class="muted bph">${list.length?'Reading now and recently added':''}</p>`)+(list.length?list.map(([id,b])=>`<button type="button" class="bpick" data-act="jpick" data-id="${esc(id)}">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author||'')}${isRead(b,r)?' · already read':''}</span></span></button>`).join(''):`<p class="muted bph">No book on your shelves matches “${esc(q.value)}”. Add it to your shelves first.</p>`);
+}
+function pickBook(id){
+  const b=S.books.get(id);if(!b)return;$('#jb').value=id;
+  $('#jbsel').innerHTML=`<div class="bpick on">${thumb(b)}<span><b>${esc(b.title)}</b><span class="a">${esc(b.author||'')}</span></span><button type="button" class="ghost" data-act="jrepick">Change</button></div>`;
+  $('#jbsel').hidden=false;$('#jbfind').hidden=true;
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id=='jbq')drawBookPick()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id=='jw'&&$('#jbfind')&&!$('#jbfind').hidden)drawBookPick()});
 function logPast(){
-  const opts=[...S.books.entries()].sort((x,y)=>norm(x[1].title).localeCompare(norm(y[1].title)));
+  const opts=[...S.books.entries()].filter(([,b])=>b.title);
   journalForm('Log a finished book',{},f=>{
-    const id=f.get('book'),b=S.books.get(id),r=f.get('who');if(!b)return;
+    const id=f.get('book'),b=S.books.get(id),r=f.get('who');if(!b){toast('Choose the book you finished');$('#jbq')&&$('#jbq').focus();return}
     put('journal/'+uid(),{bookId:id,title:b.title,author:b.author,reader:r,finishedOn:parseWhen(f,'j'),rating:stars,note:String(f.get('note')||'').trim(),quote:String(f.get('quote')||'').trim(),createdAt:Date.now()});
     put('books/'+id,{...b,readBy:{...(b.readBy||{}),[r]:true}});close();
-  },`<label for="jb">Book</label><select id="jb" name="book" required>${opts.map(([id,b])=>`<option value="${esc(id)}">${esc(b.title)}${b.author?' — '+esc(b.author):''}</option>`).join('')}</select><label for="jw">Who read it</label><select id="jw" name="who"><option value="a" ${me=='a'?'selected':''}>${esc(name('a'))}</option><option value="b" ${me=='b'?'selected':''}>${esc(name('b'))}</option></select>`);
-  if(!opts.length)$('#jb').outerHTML='<p class="muted">Add the book to your shelves first.</p>';
+  },`<label for="jbq">Book</label><input type="hidden" id="jb" name="book" value=""><div id="jbsel" hidden></div><div id="jbfind"><input id="jbq" type="search" autocomplete="off" placeholder="Title, author or ISBN" aria-controls="jbres"><div id="jbres" class="bpicks" role="list"></div></div><label for="jw">Who read it</label><select id="jw" name="who"><option value="a" ${me=='a'?'selected':''}>${esc(name('a'))}</option><option value="b" ${me=='b'?'selected':''}>${esc(name('b'))}</option></select>`);
+  if(!opts.length){$('#jbfind').outerHTML='<p class="muted">Add the book to your shelves first.</p>';return}
+  drawBookPick();
 }
 function editEntry(id){
   const j=S.journal.get(id);
@@ -2243,6 +2278,8 @@ document.addEventListener('click',async e=>{
   else if(a=='pgstep'){const c=S.current[r],b=c&&S.books.get(c.bookId);if(c){let p=+k;if(b&&b.pages)p=Math.min(p,b.pages);put('current/'+r,{...c,page:p,updatedAt:Date.now()});toast('Bookmark moved to page '+p)}}
   else if(a=='clearpage'){put('current/'+r,{...S.current[r],page:null,updatedAt:Date.now()});close()}
   else if(a=='finish')finish(r);
+  else if(a=='jpick')pickBook(id);
+  else if(a=='jrepick'){$('#jb').value='';$('#jbsel').hidden=true;$('#jbfind').hidden=false;$('#jbq').focus();drawBookPick()}
   else if(a=='star'){stars=+el.dataset.n==stars?0:+el.dataset.n;drawStars()}
   else if(a=='dnf')dnfForm(r);
   else if(a=='kindleon'){put('meta/display',{...S.display,kindle:S.display.kindle===false});}

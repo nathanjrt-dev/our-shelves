@@ -1,6 +1,6 @@
 {
   "name": "our-shelves",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "license": "AGPL-3.0-only",
   "description": "Our shelves: a private home library for two, with a Kindle shelf display",
   "scripts": {
